@@ -11,7 +11,6 @@ namespace SebastianBergmann\Rattle;
 
 use function array_keys;
 use function array_map;
-use function array_merge;
 use function array_reverse;
 use function array_shift;
 use function array_slice;
@@ -160,6 +159,7 @@ final class EngineTest extends TestCase
 
         $statistics = $engine->run([BytesEncoding::choicesFor('x', 64)]);
         $kinds      = [];
+        $mutations  = [];
         $added      = [];
         $found      = false;
 
@@ -177,6 +177,10 @@ final class EngineTest extends TestCase
 
             if ($origin->kind() === Origin::MUTATED) {
                 $this->assertArrayHasKey((int) $origin->parent(), $corpus->entries());
+
+                foreach ($origin->mutations() as $mutation) {
+                    $mutations[$mutation] = true;
+                }
             } else {
                 $this->assertNull($origin->parent());
                 $this->assertSame([], $origin->mutations());
@@ -205,7 +209,7 @@ final class EngineTest extends TestCase
         $this->assertSame(["'x'"], $first[1]->drawnValues());
         $this->assertSame([Origin::INITIAL => true, Origin::GENERATED => true, Origin::MUTATED => true], $kinds);
         $this->assertSame(array_keys($corpus->entries()), $added);
-        $this->assertContains('AddToken', array_merge(...array_map(static fn (array $execution): array => $execution[2]->mutations(), $log->executions)));
+        $this->assertArrayHasKey('AddToken', $mutations);
     }
 
     public function testTellsTheExecutionLogWhichInputsWereRejectedAndWhichFindingsWereKnown(): void
