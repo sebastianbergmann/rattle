@@ -281,7 +281,7 @@ final readonly class Location
             [$length, $repetitions] = self::repetitionsAt($lines, $position);
 
             if ($repetitions < self::MINIMUM_REPETITIONS) {
-                $collapsed[] = $lines[$position] ?? '';
+                $collapsed[] = $lines[$position];
 
                 $position++;
 
