@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "70ae7b038b2c553d45e97a6bf87c4e21",
+    "content-hash": "ad5422d9cd86a08aeff405606f5f6151",
     "packages": [
         {
             "name": "nikic/php-parser",
@@ -70,12 +70,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/choice-sequence.git",
-                "reference": "87901eaad928a74848849ed353ebc601fc5981e3"
+                "reference": "1886d6b044920632484150b4b9d51b8970c5cf84"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/choice-sequence/zipball/87901eaad928a74848849ed353ebc601fc5981e3",
-                "reference": "87901eaad928a74848849ed353ebc601fc5981e3",
+                "url": "https://api.github.com/repos/sebastianbergmann/choice-sequence/zipball/1886d6b044920632484150b4b9d51b8970c5cf84",
+                "reference": "1886d6b044920632484150b4b9d51b8970c5cf84",
                 "shasum": ""
             },
             "require": {
@@ -83,7 +83,7 @@
                 "php": ">=8.5"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.4.7"
+                "phpunit/phpunit": "^13.5.2"
             },
             "default-branch": true,
             "type": "library",
@@ -127,14 +127,10 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/sebastian/choice-sequence",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T06:38:12+00:00",
-            "published-time": "2026-11-16T06:40:25+00:00"
+            "time": "2026-12-09T00:16:18+00:00",
+            "published-time": "2026-12-09T00:16:24+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -277,16 +273,16 @@
     "packages-dev": [
         {
             "name": "fidry/cpu-core-counter",
-            "version": "1.4.1",
+            "version": "1.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/theofidry/cpu-core-counter.git",
-                "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032"
+                "reference": "89ae8704b52a5a762789503878ed632fc172b3cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/theofidry/cpu-core-counter/zipball/d384a7d0d6e67aa497327260ca95023e92dc2032",
-                "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032",
+                "url": "https://api.github.com/repos/theofidry/cpu-core-counter/zipball/89ae8704b52a5a762789503878ed632fc172b3cc",
+                "reference": "89ae8704b52a5a762789503878ed632fc172b3cc",
                 "shasum": ""
             },
             "require": {
@@ -327,7 +323,7 @@
             ],
             "support": {
                 "issues": "https://github.com/theofidry/cpu-core-counter/issues",
-                "source": "https://github.com/theofidry/cpu-core-counter/tree/1.4.1"
+                "source": "https://github.com/theofidry/cpu-core-counter/tree/1.5.0"
             },
             "funding": [
                 {
@@ -335,8 +331,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-29T22:11:39+00:00",
-            "published-time": "2026-09-29T22:12:43+00:00"
+            "time": "2026-12-02T09:50:32+00:00",
+            "published-time": "2026-12-02T09:53:45+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -401,16 +397,16 @@
         },
         {
             "name": "phpunit/php-code-coverage",
-            "version": "dev-main",
+            "version": "14.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                "reference": "aad33e5214cdc2fe85e225dd9948165f970eabb2"
+                "reference": "7fe35bb8f2c9ed84bd16f19860116f3be99d2054"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/aad33e5214cdc2fe85e225dd9948165f970eabb2",
-                "reference": "aad33e5214cdc2fe85e225dd9948165f970eabb2",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/7fe35bb8f2c9ed84bd16f19860116f3be99d2054",
+                "reference": "7fe35bb8f2c9ed84bd16f19860116f3be99d2054",
                 "shasum": ""
             },
             "require": {
@@ -418,7 +414,7 @@
                 "ext-libxml": "*",
                 "ext-mbstring": "*",
                 "ext-xmlwriter": "*",
-                "nikic/php-parser": "^5.9.0",
+                "nikic/php-parser": "^5.10.0",
                 "php": ">=8.4",
                 "phpunit/php-text-template": "^6.0.1",
                 "sebastian/complexity": "^6.0",
@@ -428,13 +424,12 @@
                 "sebastian/version": "^7.1.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.4.7"
+                "phpunit/phpunit": "^13.5.1"
             },
             "suggest": {
                 "ext-pcov": "PHP extension that provides line coverage",
                 "ext-xdebug": "PHP extension that provides line coverage as well as branch and path coverage"
             },
-            "default-branch": true,
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -467,7 +462,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-code-coverage/issues",
                 "security": "https://github.com/sebastianbergmann/php-code-coverage/security/policy",
-                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/main"
+                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.6.1"
             },
             "funding": [
                 {
@@ -481,14 +476,10 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/phpunit/php-code-coverage",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-11-13T22:07:32+00:00",
-            "published-time": "2026-11-13T22:07:37+00:00"
+            "time": "2026-12-08T13:03:24+00:00",
+            "published-time": "2026-12-08T13:04:37+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -793,12 +784,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "c2f49b192da7bee98013fa5a7833aa74c6fbf7a9"
+                "reference": "51a39465c1969d879787cc9878245b3e03ea1e29"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/c2f49b192da7bee98013fa5a7833aa74c6fbf7a9",
-                "reference": "c2f49b192da7bee98013fa5a7833aa74c6fbf7a9",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/51a39465c1969d879787cc9878245b3e03ea1e29",
+                "reference": "51a39465c1969d879787cc9878245b3e03ea1e29",
                 "shasum": ""
             },
             "require": {
@@ -810,9 +801,9 @@
                 "ext-xmlwriter": "*",
                 "fidry/cpu-core-counter": "^1.4.1",
                 "myclabs/deep-copy": "^1.14.0",
-                "nikic/php-parser": "^5.9.0",
+                "nikic/php-parser": "^5.10.0",
                 "php": ">=8.5.12",
-                "phpunit/php-code-coverage": "^14.6@dev",
+                "phpunit/php-code-coverage": "^14.6.1",
                 "phpunit/php-file-iterator": "^7.0.2",
                 "phpunit/php-invoker": "^7.0.0",
                 "phpunit/php-text-template": "^6.0.1",
@@ -880,8 +871,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-15T18:01:42+00:00",
-            "published-time": "2026-11-15T18:01:58+00:00"
+            "time": "2026-12-10T07:13:25+00:00",
+            "published-time": "2026-12-10T07:13:48+00:00"
         },
         {
             "name": "sebastian/comparator",
@@ -1992,8 +1983,9 @@
         }
     ],
     "aliases": [],
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "stability-flags": {
+        "phpunit/phpunit": 20,
         "sebastian/choice-sequence": 20
     },
     "prefer-stable": true,
