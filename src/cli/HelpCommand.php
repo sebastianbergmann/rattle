@@ -51,7 +51,7 @@ Options for "rattle fuzz":
   --max-time <duration>       Stop after this duration, for instance 90s, 30m, 12h, or 2d,
                               which the targets share
   --max-executions <n>        Stop after this number of executions of every target
-  --max-shrink-attempts <n>   Maximum number of attempts to minimize a finding (default: 500)
+  --max-minimize-attempts <n> Maximum number of attempts to minimize a finding (default: 500)
   --worker-executions <n>     Replace a worker after this number of executions
                               (default: 10000, with --opcache 100000)
   --corpus <dir>              Import the choice sequences in this directory (one target only)
@@ -79,7 +79,7 @@ Options for "rattle run":
 
 Options for "rattle minimize":
 
-  --max-shrink-attempts <n>   Maximum number of attempts to minimize the input (default: 500)
+  --max-minimize-attempts <n> Maximum number of attempts to minimize the input (default: 500)
   --phpunit                   Minimize an input of the property with the test ID <test-id>
   --configuration <file>      PHPUnit configuration file (default: as PHPUnit looks for one)
 

@@ -198,7 +198,7 @@ With `--phpunit`, these commands work on the properties of a PHPUnit test suite 
 
 `rattle run` runs one input once and shows its outcome, how it failed, the stack trace, and the values it drew. The input is a choice-sequence file, or a raw file with `--raw` for a bytes target.
 
-`rattle minimize` minimizes an input that makes the target fail and writes the minimal input to `<input>.minimized`.
+`rattle minimize` minimizes an input that makes the target fail and writes the minimal input to `<input>.minimized`. It makes at most 500 attempts, or as many as `--max-minimize-attempts <n>` allows, which limits the attempts for every finding of `rattle fuzz` as well. For an input that exceeds the time limit, every attempt takes the full time limit, so it makes at most 50 attempts then.
 
 `rattle regress` replays every input in the corpus and findings directories of the target, or of every target, once. Its exit code is 1 when any of them fails.
 

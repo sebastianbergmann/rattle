@@ -39,31 +39,32 @@ final class ArgumentsBuilderTest extends TestCase
     public static function invalidArguments(): array
     {
         return [
-            'unknown command'                               => [['rattle', 'unknown']],
-            'fuzz without a target'                         => [['rattle', 'fuzz']],
-            'run without an input'                          => [['rattle', 'run', 'target.php']],
-            'too many arguments'                            => [['rattle', 'minimize', 'target.php', 'input', 'other']],
-            'too many arguments for run'                    => [['rattle', 'run', 'target.php', 'input', 'other']],
-            'no jobs'                                       => [['rattle', 'fuzz', 'target.php', '--jobs', '0']],
-            'filter without --phpunit'                      => [['rattle', 'fuzz', 'target.php', '--filter', 'Parser']],
-            'target with --phpunit'                         => [['rattle', 'fuzz', '--phpunit', 'target.php']],
-            'seeds with --phpunit'                          => [['rattle', 'fuzz', '--phpunit', '--seeds', 'seeds']],
-            'empty configuration file'                      => [['rattle', 'fuzz', '--phpunit', '--configuration', '']],
-            'run with --phpunit without an input'           => [['rattle', 'run', '--phpunit', 'input']],
-            'regress with --phpunit and a target'           => [['rattle', 'regress', '--phpunit', 'target.php']],
-            'minimize with a filter'                        => [['rattle', 'minimize', '--phpunit', '--filter', 'Parser', 'Vendor\\ParserTest::testRoundTrip', 'input']],
-            'number of jobs that is not a number'           => [['rattle', 'fuzz', 'target.php', '--jobs', 'many']],
-            'seed that is not an integer'                   => [['rattle', 'fuzz', 'target.php', '--seed', '1.5']],
-            'maximum time of zero'                          => [['rattle', 'fuzz', 'target.php', '--max-time', '0']],
-            'unknown unit of time'                          => [['rattle', 'fuzz', 'target.php', '--max-time', '1w']],
-            'negative maximum number of shrinking attempts' => [['rattle', 'fuzz', 'target.php', '--max-shrink-attempts', '-1']],
-            'seed with run'                                 => [['rattle', 'run', 'target.php', 'input', '--seed', '1']],
-            'SARIF with run'                                => [['rattle', 'run', 'target.php', 'input', '--sarif', 'findings.sarif']],
-            'status with an argument'                       => [['rattle', 'status', '--phpunit', 'target.php']],
-            'status in JSON and HTML'                       => [['rattle', 'status', '--phpunit', '--json', '--html', 'status.html']],
-            'empty SARIF file'                              => [['rattle', 'regress', 'target.php', '--sarif', '']],
-            'empty coverage log'                            => [['rattle', 'fuzz', 'target.php', '--log-coverage', '']],
-            'coverage log with run'                         => [['rattle', 'run', 'target.php', 'input', '--log-coverage', 'coverage.jsonl']],
+            'unknown command'                                           => [['rattle', 'unknown']],
+            'fuzz without a target'                                     => [['rattle', 'fuzz']],
+            'run without an input'                                      => [['rattle', 'run', 'target.php']],
+            'too many arguments'                                        => [['rattle', 'minimize', 'target.php', 'input', 'other']],
+            'too many arguments for run'                                => [['rattle', 'run', 'target.php', 'input', 'other']],
+            'no jobs'                                                   => [['rattle', 'fuzz', 'target.php', '--jobs', '0']],
+            'filter without --phpunit'                                  => [['rattle', 'fuzz', 'target.php', '--filter', 'Parser']],
+            'target with --phpunit'                                     => [['rattle', 'fuzz', '--phpunit', 'target.php']],
+            'seeds with --phpunit'                                      => [['rattle', 'fuzz', '--phpunit', '--seeds', 'seeds']],
+            'empty configuration file'                                  => [['rattle', 'fuzz', '--phpunit', '--configuration', '']],
+            'run with --phpunit without an input'                       => [['rattle', 'run', '--phpunit', 'input']],
+            'regress with --phpunit and a target'                       => [['rattle', 'regress', '--phpunit', 'target.php']],
+            'minimize with a filter'                                    => [['rattle', 'minimize', '--phpunit', '--filter', 'Parser', 'Vendor\\ParserTest::testRoundTrip', 'input']],
+            'number of jobs that is not a number'                       => [['rattle', 'fuzz', 'target.php', '--jobs', 'many']],
+            'seed that is not an integer'                               => [['rattle', 'fuzz', 'target.php', '--seed', '1.5']],
+            'maximum time of zero'                                      => [['rattle', 'fuzz', 'target.php', '--max-time', '0']],
+            'unknown unit of time'                                      => [['rattle', 'fuzz', 'target.php', '--max-time', '1w']],
+            'negative maximum number of attempts to minimize a finding' => [['rattle', 'fuzz', 'target.php', '--max-minimize-attempts', '-1']],
+            'negative maximum number of attempts to minimize an input'  => [['rattle', 'minimize', 'target.php', 'input', '--max-minimize-attempts', '-1']],
+            'seed with run'                                             => [['rattle', 'run', 'target.php', 'input', '--seed', '1']],
+            'SARIF with run'                                            => [['rattle', 'run', 'target.php', 'input', '--sarif', 'findings.sarif']],
+            'status with an argument'                                   => [['rattle', 'status', '--phpunit', 'target.php']],
+            'status in JSON and HTML'                                   => [['rattle', 'status', '--phpunit', '--json', '--html', 'status.html']],
+            'empty SARIF file'                                          => [['rattle', 'regress', 'target.php', '--sarif', '']],
+            'empty coverage log'                                        => [['rattle', 'fuzz', 'target.php', '--log-coverage', '']],
+            'coverage log with run'                                     => [['rattle', 'run', 'target.php', 'input', '--log-coverage', 'coverage.jsonl']],
         ];
     }
 
@@ -110,7 +111,7 @@ final class ArgumentsBuilderTest extends TestCase
                 'rattle', 'fuzz', 'target.php',
                 '--jobs', '4', '--seed', '-12', '--timeout', '3', '--memory-limit', '256M',
                 '--max-time', '2h', '--max-executions', '1000', '--max-choices', '100',
-                '--max-shrink-attempts', '0', '--worker-executions', '50',
+                '--max-minimize-attempts', '0', '--worker-executions', '50',
                 '--corpus', 'a', '--corpus', 'b', '--seeds', 'seeds', '--dictionary', 'dictionary.txt',
                 '--cache-directory', 'cache', '--findings-directory', 'findings',
                 '--bootstrap', 'bootstrap.php', '--source', 'src', '--source', 'lib',
@@ -229,6 +230,13 @@ final class ArgumentsBuilderTest extends TestCase
         $this->assertTrue($arguments->phpunit());
         $this->assertSame('Vendor\\ParserTest::testRoundTrip', $arguments->target());
         $this->assertSame('input', $arguments->input());
+    }
+
+    public function testParsesTheMaximumNumberOfAttemptsOfTheMinimizeCommand(): void
+    {
+        $this->assertSame(500, (new ArgumentsBuilder)->build(['rattle', 'minimize', 'target.php', 'input'])->maximumNumberOfShrinkingAttempts());
+        $this->assertSame(25, (new ArgumentsBuilder)->build(['rattle', 'minimize', 'target.php', 'input', '--max-minimize-attempts', '25'])->maximumNumberOfShrinkingAttempts());
+        $this->assertSame(0, (new ArgumentsBuilder)->build(['rattle', 'minimize', '--max-minimize-attempts', '0', 'target.php', 'input'])->maximumNumberOfShrinkingAttempts());
     }
 
     #[DataProvider('durations')]

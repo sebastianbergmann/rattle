@@ -46,7 +46,7 @@ final readonly class ArgumentsBuilder
                 'seed=',
                 'max-time=',
                 'max-executions=',
-                'max-shrink-attempts=',
+                'max-minimize-attempts=',
                 'worker-executions=',
                 'corpus=',
                 'seeds=',
@@ -75,7 +75,7 @@ final readonly class ArgumentsBuilder
         ],
         'minimize' => [
             'longOptions' => [
-                'max-shrink-attempts=',
+                'max-minimize-attempts=',
                 'phpunit',
                 'configuration=',
             ],
@@ -235,7 +235,7 @@ final readonly class ArgumentsBuilder
 
                     break;
 
-                case '--max-shrink-attempts':
+                case '--max-minimize-attempts':
                     $maximumNumberOfShrinkingAttempts = $this->nonNegativeInteger($option, $value);
 
                     break;
