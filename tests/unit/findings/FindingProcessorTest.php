@@ -9,6 +9,7 @@
  */
 namespace SebastianBergmann\Rattle;
 
+use function array_keys;
 use function chmod;
 use function dirname;
 use function file_get_contents;
@@ -136,6 +137,12 @@ final class FindingProcessorTest extends TestCase
                 $finding['rattleVersion'] ?? null,
             ],
         );
+
+        $minimization = $finding['minimization'] ?? null;
+
+        $this->assertIsArray($minimization);
+        $this->assertSame(['attempts', 'steps', 'budgetExhausted', 'interrupted'], array_keys($minimization));
+        $this->assertArrayNotHasKey('shrinking', $finding);
 
         $this->assertSame([$directory . '/input'], (new FindingStore($this->directory))->inputs());
     }

@@ -106,15 +106,15 @@ final readonly class FindingStore
             $directory . '/finding.json',
             json_encode(
                 [
-                    'kind'        => $signature->kind(),
-                    'signature'   => $signature->text(),
-                    'description' => $signature->description(),
-                    'message'     => $failure->message(),
-                    'trace'       => $failure->trace(),
-                    'drawnValues' => $minimization->drawnValues(),
-                    'flaky'       => $minimization->isFlaky(),
-                    'minimized'   => $minimization->minimalInputReproduced(),
-                    'shrinking'   => $shrinking === null ? null : [
+                    'kind'         => $signature->kind(),
+                    'signature'    => $signature->text(),
+                    'description'  => $signature->description(),
+                    'message'      => $failure->message(),
+                    'trace'        => $failure->trace(),
+                    'drawnValues'  => $minimization->drawnValues(),
+                    'flaky'        => $minimization->isFlaky(),
+                    'minimized'    => $minimization->minimalInputReproduced(),
+                    'minimization' => $shrinking === null ? null : [
                         'attempts'        => $shrinking->numberOfAttempts(),
                         'steps'           => $shrinking->numberOfSteps(),
                         'budgetExhausted' => $shrinking->budgetExhausted(),
