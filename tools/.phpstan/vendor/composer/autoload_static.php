@@ -13,7 +13,6 @@ class ComposerStaticInitdca1d9bc6875a500c3e750fa72a300eb
     public static $prefixLengthsPsr4 = array (
         'P' =>
         array (
-            'PHPStan\\ExtensionInstaller\\' => 27,
             'PHPStan\\' => 8,
         ),
         'E' =>
@@ -24,10 +23,6 @@ class ComposerStaticInitdca1d9bc6875a500c3e750fa72a300eb
     );
 
     public static $prefixDirsPsr4 = array (
-        'PHPStan\\ExtensionInstaller\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/phpstan/extension-installer/src',
-        ),
         'PHPStan\\' =>
         array (
             0 => __DIR__ . '/..' . '/phpstan/phpstan-strict-rules/src',
