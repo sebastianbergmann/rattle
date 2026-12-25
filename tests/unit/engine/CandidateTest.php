@@ -219,8 +219,10 @@ final class CandidateTest extends TestCase
         // and the span that ends the list
         $this->assertSame([[0, 5], [0, 1], [0, 1], [1, 2], [1, 2], [2, 4], [3, 4], [4, 5]], $this->bounds($candidate));
 
+        $spans = array_values($candidate->spans());
+
         foreach ([1, 3, 5, 7] as $index) {
-            $span = array_values($candidate->spans())[$index] ?? null;
+            $span = $spans[$index] ?? null;
 
             $this->assertNotNull($span);
             $this->assertSame(2, $candidate->positionBehindRequiredElements($span));
