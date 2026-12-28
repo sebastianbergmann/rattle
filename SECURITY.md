@@ -6,4 +6,6 @@ Use my [PGP key](https://sebastian-bergmann.de/gpg.asc) for encrypted email, for
 
 **Please do not report security vulnerabilities through public GitHub issues, discussions, or pull requests.**
 
+Instead, please email `sebastian@phpunit.de`.
+
 rattle executes the code that it fuzzes, including the target file and the bootstrap file, with the privileges of the user that runs it. Only fuzz code that you trust, or run rattle in an isolated environment.
