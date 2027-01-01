@@ -98,7 +98,11 @@ function serve(WorkerConfiguration $configuration, array $messages): void
  */
 function describe(array $frame): string
 {
-    $type = is_string($frame['type'] ?? null) ? $frame['type'] : '';
+    $type = $frame['type'] ?? null;
+
+    if (!is_string($type)) {
+        $type = '';
+    }
 
     if ($type === 'result' && is_array($frame['result'] ?? null)) {
         $result      = $frame['result'];
@@ -125,18 +129,22 @@ function describe(array $frame): string
             $files = [];
 
             foreach ($result['blockMaps'] as $map) {
-                $files[] = is_array($map) && is_array($map['blocks'] ?? null)
-                    ? sprintf('%s (%s lines, %d blocks)', print_r($map['file'] ?? null, true), print_r($map['lines'] ?? null, true), count($map['blocks']))
-                    : print_r($map, true);
+                if (is_array($map) && is_array($map['blocks'] ?? null)) {
+                    $files[] = sprintf('%s (%s lines, %d blocks)', print_r($map['file'] ?? null, true), print_r($map['lines'] ?? null, true), count($map['blocks']));
+                } else {
+                    $files[] = print_r($map, true);
+                }
             }
 
             $description .= ', blocks of ' . implode(', ', $files);
         }
 
         if (is_string($result['path'] ?? null)) {
-            $description .= is_array($result['pathFeatures'] ?? null)
-                ? sprintf(', path %s with %d features', $result['path'], count($result['pathFeatures']))
-                : sprintf(', path %s', $result['path']);
+            $description .= sprintf(', path %s', $result['path']);
+
+            if (is_array($result['pathFeatures'] ?? null)) {
+                $description .= sprintf(' with %d features', count($result['pathFeatures']));
+            }
         }
 
         foreach (['retire', 'last'] as $flag) {
@@ -165,7 +173,11 @@ function describe(array $frame): string
             $names = [];
 
             foreach ($frame[$key] as $element) {
-                $names[] = is_array($element) ? print_r($element['name'] ?? null, true) : print_r($element, true);
+                if (is_array($element)) {
+                    $element = $element['name'] ?? null;
+                }
+
+                $names[] = print_r($element, true);
             }
 
             $description .= sprintf(', %s: %s', $key, implode(', ', $names));

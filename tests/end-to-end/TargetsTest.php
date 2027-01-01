@@ -20,7 +20,6 @@ use function file_get_contents;
 use function file_put_contents;
 use function glob;
 use function in_array;
-use function is_array;
 use function is_dir;
 use function is_file;
 use function json_decode;
@@ -408,7 +407,11 @@ final class TargetsTest extends TestCase
         $files   = [];
         $entries = scandir($directory);
 
-        foreach (is_array($entries) ? $entries : [] as $entry) {
+        if ($entries === false) {
+            return [];
+        }
+
+        foreach ($entries as $entry) {
             if ($entry === '.' || $entry === '..') {
                 continue;
             }

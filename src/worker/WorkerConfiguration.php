@@ -175,12 +175,29 @@ final readonly class WorkerConfiguration
             }
         }
 
-        if ($phpunit ? count($targets) > 1 : ($targets === [] || in_array('', $targets, true))) {
-            throw new ArgumentsBuilderException($phpunit ? 'The worker serves one property or all of them' : 'The worker needs a target');
+        if ($phpunit && count($targets) > 1) {
+            throw new ArgumentsBuilderException('The worker serves one property or all of them');
+        }
+
+        if (!$phpunit && ($targets === [] || in_array('', $targets, true))) {
+            throw new ArgumentsBuilderException('The worker needs a target');
+        }
+
+        $target    = '';
+        $testSuite = null;
+
+        // one target is the target, several ones are the targets
+        if (count($targets) === 1) {
+            $target  = $targets[0];
+            $targets = [];
+        }
+
+        if ($phpunit) {
+            $testSuite = new PhpunitTestSuite($phpunitConfiguration, $phpunitFilter);
         }
 
         return new self(
-            count($targets) === 1 ? $targets[0] : '',
+            $target,
             $bootstrap,
             $sources,
             $timeout,
@@ -188,9 +205,9 @@ final readonly class WorkerConfiguration
             $memoryLimit,
             $ignoreDeprecations,
             $numberOfExecutions,
-            $phpunit ? new PhpunitTestSuite($phpunitConfiguration, $phpunitFilter) : null,
+            $testSuite,
             $opcache,
-            count($targets) > 1 ? $targets : [],
+            $targets,
         );
     }
 
@@ -395,8 +412,13 @@ final readonly class WorkerConfiguration
     public function asArguments(): array
     {
         $arguments = [];
+        $targets   = $this->targets;
 
-        foreach ($this->targets === [] && $this->target !== '' ? [$this->target] : $this->targets as $target) {
+        if ($targets === [] && $this->target !== '') {
+            $targets = [$this->target];
+        }
+
+        foreach ($targets as $target) {
             $arguments[] = '--target';
             $arguments[] = $target;
         }

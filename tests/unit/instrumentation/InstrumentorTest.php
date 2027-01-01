@@ -323,7 +323,11 @@ CODE;
                     return $match[0] ?? '';
                 }
 
-                return '[' . $block . (($match[3] ?? '') !== '' ? '*' : '') . ']';
+                if (($match[3] ?? '') !== '') {
+                    return '[' . $block . '*]';
+                }
+
+                return '[' . $block . ']';
             },
             $code,
         );

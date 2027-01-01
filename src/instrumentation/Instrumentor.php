@@ -70,7 +70,9 @@ final readonly class Instrumentor
      */
     public function instrument(string $code, string $path, ?Closure $blockIndex = null): string
     {
-        $blockIndex ??= static fn (int $offset): int => self::blockIndex($path, $offset);
+        if ($blockIndex === null) {
+            $blockIndex = static fn (int $offset): int => self::blockIndex($path, $offset);
+        }
 
         try {
             $ast = $this->parser->parse($code);
@@ -104,7 +106,9 @@ final readonly class Instrumentor
 
             $blockStart->addTo($edits, $index);
 
-            $blocks[$blockStart->offset()] ??= $index;
+            if (!isset($blocks[$blockStart->offset()])) {
+                $blocks[$blockStart->offset()] = $index;
+            }
         }
 
         if ($this->blockMaps !== null && $path !== '') {
@@ -136,7 +140,12 @@ final readonly class Instrumentor
             $lines[]  = [$index, $line + substr_count($code, "\n", $offset, strspn($code, " \t\r\n", $offset))];
         }
 
-        $numberOfLines = $code === '' ? 0 : substr_count($code, "\n") + (str_ends_with($code, "\n") ? 0 : 1);
+        $numberOfLines = substr_count($code, "\n");
+
+        // the last line does not have to end with a newline
+        if ($code !== '' && !str_ends_with($code, "\n")) {
+            $numberOfLines++;
+        }
 
         return new BlockMap($path, $numberOfLines, $lines);
     }
@@ -151,6 +160,10 @@ final readonly class Instrumentor
     {
         $index = crc32($path . "\0" . $offset) & 0x0FFFFFFF;
 
-        return $index === 0 ? 1 : $index;
+        if ($index === 0) {
+            return 1;
+        }
+
+        return $index;
     }
 }

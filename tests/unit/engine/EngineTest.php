@@ -295,8 +295,14 @@ final class EngineTest extends TestCase
             null,
             static function (Result $result, Job $job) use (&$checks): ?bool
             {
+                $checks++;
+
                 // the first check finds something new
-                return ++$checks === 1 ? true : null;
+                if ($checks === 1) {
+                    return true;
+                }
+
+                return null;
             },
             $log,
         );
@@ -313,7 +319,13 @@ final class EngineTest extends TestCase
                 $replaced[] = $replacedEntry;
             }
 
-            $this->assertSame($entry !== null && $entry->index() === 0 ? true : null, $finding);
+            $expectedFinding = null;
+
+            if ($entry !== null && $entry->index() === 0) {
+                $expectedFinding = true;
+            }
+
+            $this->assertSame($expectedFinding, $finding);
         }
 
         $this->assertGreaterThan(0, $statistics->reducedEntries);
@@ -820,8 +832,11 @@ final class EngineTest extends TestCase
         return new Engine(
             new readonly class($executor) implements Executor
             {
-                public function __construct(private Executor $executor)
+                private Executor $executor;
+
+                public function __construct(Executor $executor)
                 {
+                    $this->executor = $executor;
                 }
 
                 public function target(): TargetDescription
@@ -905,13 +920,16 @@ final class EngineTest extends TestCase
     {
         return new class($executor) implements Executor
         {
+            private readonly Executor $executor;
+
             /**
              * @var list<Job>
              */
             private array $pending = [];
 
-            public function __construct(private readonly Executor $executor)
+            public function __construct(Executor $executor)
             {
+                $this->executor = $executor;
             }
 
             public function target(): TargetDescription
@@ -935,7 +953,11 @@ final class EngineTest extends TestCase
             {
                 $job = array_shift($this->pending);
 
-                return $job === null ? [] : [$this->executor->execute($job)];
+                if ($job === null) {
+                    return [];
+                }
+
+                return [$this->executor->execute($job)];
             }
 
             public function execute(Job $job): Result
@@ -960,11 +982,20 @@ final class EngineTest extends TestCase
     {
         return new readonly class($executor, $collected) implements Executor
         {
+            private Executor $executor;
+
+            /**
+             * @var Closure(): void
+             */
+            private Closure $collected;
+
             /**
              * @param Closure(): void $collected
              */
-            public function __construct(private Executor $executor, private Closure $collected)
+            public function __construct(Executor $executor, Closure $collected)
             {
+                $this->executor  = $executor;
+                $this->collected = $collected;
             }
 
             public function target(): TargetDescription
@@ -1018,11 +1049,20 @@ final class EngineTest extends TestCase
     {
         return new readonly class($executor, $tokens) implements Executor
         {
+            private Executor $executor;
+
+            /**
+             * @var non-empty-list<non-empty-string>
+             */
+            private array $tokens;
+
             /**
              * @param non-empty-list<non-empty-string> $tokens
              */
-            public function __construct(private Executor $executor, private array $tokens)
+            public function __construct(Executor $executor, array $tokens)
             {
+                $this->executor = $executor;
+                $this->tokens   = $tokens;
             }
 
             public function target(): TargetDescription

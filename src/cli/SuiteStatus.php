@@ -55,7 +55,13 @@ final readonly class SuiteStatus
         $histories = [];
         $files     = glob($directory . '/*/statistics.json');
 
-        foreach ($files === false ? [] : $files as $file) {
+        if ($files === false) {
+            // @codeCoverageIgnoreStart
+            $files = [];
+            // @codeCoverageIgnoreEnd
+        }
+
+        foreach ($files as $file) {
             $history = TargetHistory::read($file);
 
             if ($history !== null) {

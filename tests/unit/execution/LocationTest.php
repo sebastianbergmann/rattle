@@ -147,9 +147,20 @@ final class LocationTest extends TestCase
     private function recursion(string $message, int $line): Error
     {
         $expander = dirname(__DIR__, 3) . '/' . self::EXPANDER;
-        $other    = $line === 54 ? 56 : 54;
-        $function = static fn (int $line): string => $line === 54 ? 'preg_replace_callback' : 'expand';
+        $other    = 54;
         $trace    = [];
+        $function = static function (int $line): string
+        {
+            if ($line === 54) {
+                return 'preg_replace_callback';
+            }
+
+            return 'expand';
+        };
+
+        if ($line === 54) {
+            $other = 56;
+        }
 
         for ($i = 0; $i < 10; $i++) {
             $trace[] = ['file' => $expander, 'line' => $other, 'function' => $function($other)];

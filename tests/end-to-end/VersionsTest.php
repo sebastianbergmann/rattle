@@ -78,11 +78,13 @@ final class VersionsTest extends TestCase
         // the fixture rejects strings on PHP 8.6 and later, including its
         // development versions and release candidates
         foreach ([PhpBinary::current(), ...$binaries] as $index => $binary) {
-            $outcomes[] = sprintf(
-                '%s: %s',
-                $labels[$index] ?? '',
-                version_compare($binary->version(), '8.6.0-dev', '<') ? 'passes' : 'UnexpectedValueException at tests/fixtures/targets/phpversion/src/MinorVersion.php:30',
-            );
+            $outcome = 'UnexpectedValueException at tests/fixtures/targets/phpversion/src/MinorVersion.php:30';
+
+            if (version_compare($binary->version(), '8.6.0-dev', '<')) {
+                $outcome = 'passes';
+            }
+
+            $outcomes[] = sprintf('%s: %s', $labels[$index] ?? '', $outcome);
         }
 
         $options = [];

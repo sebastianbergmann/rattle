@@ -184,7 +184,11 @@ final class FileStreamWrapper
         if ($include && self::$transformation !== null) {
             $realpath = self::native(static function () use ($path, $usePath): ?string
             {
-                $resolved = $usePath ? stream_resolve_include_path($path) : $path;
+                $resolved = $path;
+
+                if ($usePath) {
+                    $resolved = stream_resolve_include_path($path);
+                }
 
                 if (!is_string($resolved)) {
                     return null;
@@ -192,7 +196,11 @@ final class FileStreamWrapper
 
                 $realpath = realpath($resolved);
 
-                return $realpath === false ? null : $realpath;
+                if ($realpath === false) {
+                    return null;
+                }
+
+                return $realpath;
             });
 
             $transformation = self::$transformation;
@@ -224,9 +232,14 @@ final class FileStreamWrapper
         }
 
         $stream = self::native(
-            fn (): mixed => $reportErrors
-                ? fopen($path, $mode, $usePath, $this->context)
-                : @fopen($path, $mode, $usePath, $this->context),
+            function () use ($path, $mode, $usePath, $reportErrors): mixed
+            {
+                if ($reportErrors) {
+                    return fopen($path, $mode, $usePath, $this->context);
+                }
+
+                return @fopen($path, $mode, $usePath, $this->context);
+            },
         );
 
         if (!is_resource($stream)) {
@@ -255,7 +268,11 @@ final class FileStreamWrapper
     {
         $written = fwrite($this->stream(), $data);
 
-        return $written === false ? 0 : $written;
+        if ($written === false) {
+            return 0;
+        }
+
+        return $written;
     }
 
     public function stream_eof(): bool
@@ -267,7 +284,11 @@ final class FileStreamWrapper
     {
         $position = ftell($this->stream());
 
-        return $position === false ? 0 : $position;
+        if ($position === false) {
+            return 0;
+        }
+
+        return $position;
     }
 
     public function stream_seek(int $offset, int $whence): bool
@@ -358,11 +379,23 @@ final class FileStreamWrapper
         return self::native(static function () use ($path, $option, $value): bool
         {
             if ($option === STREAM_META_TOUCH) {
-                $times = is_array($value) ? $value : [];
-                $mtime = $times[0] ?? null;
-                $atime = $times[1] ?? null;
+                $mtime = null;
+                $atime = null;
 
-                return touch($path, is_int($mtime) ? $mtime : null, is_int($atime) ? $atime : null);
+                if (is_array($value)) {
+                    $mtime = $value[0] ?? null;
+                    $atime = $value[1] ?? null;
+                }
+
+                if (!is_int($mtime)) {
+                    $mtime = null;
+                }
+
+                if (!is_int($atime)) {
+                    $atime = null;
+                }
+
+                return touch($path, $mtime, $atime);
             }
 
             if ($option === STREAM_META_ACCESS) {
@@ -397,10 +430,18 @@ final class FileStreamWrapper
                     return false;
                 }
 
-                return $link ? @lstat($path) : @stat($path);
+                if ($link) {
+                    return @lstat($path);
+                }
+
+                return @stat($path);
             }
 
-            return $link ? lstat($path) : stat($path);
+            if ($link) {
+                return lstat($path);
+            }
+
+            return stat($path);
         });
     }
 
@@ -450,7 +491,11 @@ final class FileStreamWrapper
 
     public function dir_readdir(): false|string
     {
-        return is_resource($this->directory) ? readdir($this->directory) : false;
+        if (!is_resource($this->directory)) {
+            return false;
+        }
+
+        return readdir($this->directory);
     }
 
     public function dir_rewinddir(): bool

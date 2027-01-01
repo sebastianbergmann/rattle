@@ -102,7 +102,10 @@ final class DifferentialExecutor implements Executor
         $outcomes = [];
 
         foreach ($results as $label => $result) {
-            $first ??= $result;
+            if ($first === null) {
+                $first = $result;
+            }
+
             $outcomes[$label] = self::outcomeOf($result);
         }
 
@@ -187,7 +190,11 @@ final class DifferentialExecutor implements Executor
 
     public function capacity(): int
     {
-        return $this->pending === [] ? 1 : 0;
+        if ($this->pending === []) {
+            return 1;
+        }
+
+        return 0;
     }
 
     public function submit(array $jobs): void

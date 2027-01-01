@@ -98,9 +98,13 @@ final readonly class Job
         $reportDrawnValues = $data['drawnValues'] ?? null;
         $reportAllFeatures = $data['allFeatures'] ?? false;
         $requiredFeatures  = ProtocolData::listOfIntegers($data['requiredFeatures'] ?? []);
-        $target            = isset($data['target']) ? ProtocolData::nonEmptyString($data['target']) : null;
+        $target            = null;
         $terse             = $data['terse'] ?? false;
         $reportCoverage    = $data['coverage'] ?? false;
+
+        if (isset($data['target'])) {
+            $target = ProtocolData::nonEmptyString($data['target']);
+        }
 
         if (!is_int($id) || $id < 0 || !is_bool($reportDrawnValues) || !is_bool($reportAllFeatures) || !is_bool($terse) || !is_bool($reportCoverage)) {
             throw new ProtocolException('Invalid input');

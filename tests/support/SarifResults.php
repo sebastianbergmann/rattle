@@ -100,14 +100,22 @@ final readonly class SarifResults
     {
         $value = self::at($data, ...$keys);
 
-        return is_string($value) ? $value : null;
+        if (!is_string($value)) {
+            return null;
+        }
+
+        return $value;
     }
 
     private static function intAt(mixed $data, int|string ...$keys): ?int
     {
         $value = self::at($data, ...$keys);
 
-        return is_int($value) ? $value : null;
+        if (!is_int($value)) {
+            return null;
+        }
+
+        return $value;
     }
 
     /**

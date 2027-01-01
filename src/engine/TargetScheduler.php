@@ -363,15 +363,26 @@ final class TargetScheduler
                 // @codeCoverageIgnoreEnd
             }
 
+            $seconds  = 0.0;
+            $features = $statistics->features;
+
+            if ($executions !== 0) {
+                $seconds = ($end - $this->start) * $statistics->executions / $executions;
+            }
+
+            // a target whose corpus was not replayed completely did not
+            // reach all the features that it had again
+            if (!$engine->hasReplayedInputsToStartWith()) {
+                $features = max($history->features(), $features);
+            }
+
             $history->end(
                 $end,
                 $this->discoveries[$target] ?? 0.0,
                 $this->executions[$target] ?? 0.0,
                 $statistics->executions,
-                $executions === 0 ? 0.0 : ($end - $this->start) * $statistics->executions / $executions,
-                // a target whose corpus was not replayed completely did not
-                // reach all the features that it had again
-                $engine->hasReplayedInputsToStartWith() ? $statistics->features : max($history->features(), $statistics->features),
+                $seconds,
+                $features,
                 $statistics->findings,
             );
         }

@@ -144,7 +144,13 @@ final readonly class BlockStart
      */
     public static function aroundMemberName(int $start, int $end, bool $braced, int $depth): self
     {
-        return new self($braced ? self::IN_BRACED_MEMBER_NAME : self::AROUND_MEMBER_NAME, $start, $end + 1, $depth, '');
+        $how = self::AROUND_MEMBER_NAME;
+
+        if ($braced) {
+            $how = self::IN_BRACED_MEMBER_NAME;
+        }
+
+        return new self($how, $start, $end + 1, $depth, '');
     }
 
     /**

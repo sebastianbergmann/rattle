@@ -55,7 +55,13 @@ final readonly class Features
         $features = [];
 
         foreach ($hits as $edge => $count) {
-            $features[] = (($count < 128 ? $buckets[$count] : 7) << 56) | $edge;
+            $bucket = 7;
+
+            if ($count < 128) {
+                $bucket = $buckets[$count];
+            }
+
+            $features[] = ($bucket << 56) | $edge;
         }
 
         return $features;
@@ -79,7 +85,13 @@ final readonly class Features
         $features = [];
 
         foreach ($hits as $edge => $count) {
-            $feature = (($count < 128 ? $buckets[$count] : 7) << 56) | $edge;
+            $bucket = 7;
+
+            if ($count < 128) {
+                $bucket = $buckets[$count];
+            }
+
+            $feature = ($bucket << 56) | $edge;
 
             if (!isset($seen[$feature])) {
                 $seen[$feature] = true;
@@ -117,6 +129,10 @@ final readonly class Features
      */
     public static function bucketOf(int $count): int
     {
-        return $count < 128 ? self::BUCKETS[$count] : 7;
+        if ($count < 128) {
+            return self::BUCKETS[$count];
+        }
+
+        return 7;
     }
 }

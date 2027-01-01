@@ -218,7 +218,9 @@ final class Detectors
                 return [$frame['file'], $frame['line']];
             }
 
-            $fallback ??= [$frame['file'], $frame['line']];
+            if ($fallback === null) {
+                $fallback = [$frame['file'], $frame['line']];
+            }
         }
 
         // @codeCoverageIgnoreStart

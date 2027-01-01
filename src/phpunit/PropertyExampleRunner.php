@@ -122,12 +122,21 @@ final class PropertyExampleRunner implements InputRunner
         $producedRequiredFeatures = false;
 
         if ($outcome !== Outcome::Rejected) {
-            $features                 = $job->reportAllFeatures() ? $this->newFeatures->all($edges) : $this->newFeatures->of($edges);
+            if ($job->reportAllFeatures()) {
+                $features = $this->newFeatures->all($edges);
+            } else {
+                $features = $this->newFeatures->of($edges);
+            }
+
             $producedRequiredFeatures = $job->requiredFeatures() !== [] && Features::produces($edges, $job->requiredFeatures());
         }
 
+        $sequence = null;
+
         // the sequence of a terse input is only reported when it is needed
-        $sequence = $job->isTerse() && $features === [] && !$producedRequiredFeatures ? null : $example->sequence();
+        if (!$job->isTerse() || $features !== [] || $producedRequiredFeatures) {
+            $sequence = $example->sequence();
+        }
 
         return $this->withPath($job, new Result($job->id(), $outcome, null, $sequence, $features, $example->values(), [], $producedRequiredFeatures), $edges);
     }

@@ -178,12 +178,13 @@ final class SarifReport
                 'id'                   => $id,
                 'name'                 => $name,
                 'shortDescription'     => ['text' => $description],
-                'helpUri'              => self::INFORMATION_URI . ($severity === null ? '#what-is-a-finding' : '#detecting-vulnerabilities'),
+                'helpUri'              => self::INFORMATION_URI . '#what-is-a-finding',
                 'defaultConfiguration' => ['level' => $level],
                 'properties'           => ['tags' => ['correctness']],
             ];
 
             if ($severity !== null) {
+                $rule['helpUri']    = self::INFORMATION_URI . '#detecting-vulnerabilities';
                 $rule['properties'] = [
                     'tags'              => ['security', sprintf('external/cwe/cwe-%d', (int) $cwe)],
                     'security-severity' => $severity,

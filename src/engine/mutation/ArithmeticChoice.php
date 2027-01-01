@@ -39,7 +39,13 @@ final readonly class ArithmeticChoice implements Mutation
         if ($randomizer->getInt(0, 1) === 0) {
             $candidate->set($index, max(0, $choice - $amount));
         } else {
-            $candidate->set($index, $choice > $maximum - $amount ? $maximum : min($maximum, $choice + $amount));
+            $sum = $maximum;
+
+            if ($choice <= $maximum - $amount) {
+                $sum = min($maximum, $choice + $amount);
+            }
+
+            $candidate->set($index, $sum);
         }
 
         return true;

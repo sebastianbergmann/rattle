@@ -48,13 +48,23 @@ final readonly class InsertChoices implements Mutation
         $spans = $candidate->spans();
 
         if ($spans === []) {
-            $candidate->insert($randomizer->getInt(0, 1) === 0 ? 0 : $candidate->length(), $this->randomChoices($randomizer));
+            $position = $candidate->length();
+
+            if ($randomizer->getInt(0, 1) === 0) {
+                $position = 0;
+            }
+
+            $candidate->insert($position, $this->randomChoices($randomizer));
 
             return true;
         }
 
         $span     = RandomElement::of($randomizer, $spans);
-        $position = $randomizer->getInt(0, 1) === 0 ? $span['start'] : $span['end'];
+        $position = $span['end'];
+
+        if ($randomizer->getInt(0, 1) === 0) {
+            $position = $span['start'];
+        }
 
         // nothing is inserted before or between the elements that the minimum
         // size of a collection requires, an element is inserted behind the

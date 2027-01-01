@@ -431,13 +431,16 @@ final class TargetSchedulerTest extends TestCase
     {
         return new class($executor) implements Executor
         {
+            private readonly Executor $executor;
+
             /**
              * @var list<Job>
              */
             private array $pending = [];
 
-            public function __construct(private readonly Executor $executor)
+            public function __construct(Executor $executor)
             {
+                $this->executor = $executor;
             }
 
             public function target(): TargetDescription
@@ -461,7 +464,11 @@ final class TargetSchedulerTest extends TestCase
             {
                 $job = array_shift($this->pending);
 
-                return $job === null ? [] : [$this->executor->execute($job)];
+                if ($job === null) {
+                    return [];
+                }
+
+                return [$this->executor->execute($job)];
             }
 
             public function execute(Job $job): Result
@@ -486,11 +493,20 @@ final class TargetSchedulerTest extends TestCase
     {
         return new readonly class($executor, $collected) implements Executor
         {
+            private Executor $executor;
+
+            /**
+             * @var Closure(): void
+             */
+            private Closure $collected;
+
             /**
              * @param Closure(): void $collected
              */
-            public function __construct(private Executor $executor, private Closure $collected)
+            public function __construct(Executor $executor, Closure $collected)
             {
+                $this->executor  = $executor;
+                $this->collected = $collected;
             }
 
             public function target(): TargetDescription
@@ -546,6 +562,11 @@ final class TargetSchedulerTest extends TestCase
         $executor = new class($runners) implements Executor
         {
             /**
+             * @var non-empty-array<non-empty-string, Runner>
+             */
+            private readonly array $runners;
+
+            /**
              * @var list<Job>
              */
             private array $pending = [];
@@ -553,8 +574,9 @@ final class TargetSchedulerTest extends TestCase
             /**
              * @param non-empty-array<non-empty-string, Runner> $runners
              */
-            public function __construct(private readonly array $runners)
+            public function __construct(array $runners)
             {
+                $this->runners = $runners;
             }
 
             public function target(): TargetDescription
@@ -564,7 +586,11 @@ final class TargetSchedulerTest extends TestCase
 
             public function capacity(): int
             {
-                return $this->pending === [] ? 1 : 0;
+                if ($this->pending === []) {
+                    return 1;
+                }
+
+                return 0;
             }
 
             public function submit(array $jobs): void

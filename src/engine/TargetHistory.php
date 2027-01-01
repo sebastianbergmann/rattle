@@ -125,7 +125,11 @@ final class TargetHistory
             return null;
         }
 
-        return is_array($data) ? self::fromArray($data) : null;
+        if (!is_array($data)) {
+            return null;
+        }
+
+        return self::fromArray($data);
     }
 
     /**
@@ -156,7 +160,13 @@ final class TargetHistory
             ];
         }
 
-        foreach (is_array($data['series'] ?? null) ? $data['series'] : [] as $point) {
+        $series = $data['series'] ?? null;
+
+        if (!is_array($series)) {
+            $series = [];
+        }
+
+        foreach ($series as $point) {
             if (is_array($point) && count($point) === 3) {
                 $history->series[] = [
                     self::nonNegativeFloat($point[0] ?? null),
@@ -375,6 +385,10 @@ final class TargetHistory
      */
     private static function nonNegativeInt(mixed $value): int
     {
-        return is_int($value) ? max(0, $value) : 0;
+        if (!is_int($value)) {
+            return 0;
+        }
+
+        return max(0, $value);
     }
 }

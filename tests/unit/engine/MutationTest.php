@@ -20,6 +20,7 @@ use function implode;
 use function in_array;
 use function str_contains;
 use function strlen;
+use function var_export;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -347,7 +348,7 @@ final class MutationTest extends TestCase
             $this->assertSame(7, $candidate->length());
             $this->assertSame([1, 1, 0], [$candidate->choiceAt(2), $candidate->choiceAt(4), $candidate->choiceAt(6)]);
 
-            $seen[implode(',', array_map(static fn (bool $value): string => $value ? 'true' : 'false', Sequences::booleansFor($candidate->choices(), 2)))] = true;
+            $seen[implode(',', array_map(static fn (bool $value): string => var_export($value, true), Sequences::booleansFor($candidate->choices(), 2)))] = true;
         }
 
         $this->assertEqualsCanonicalizing(
@@ -919,7 +920,7 @@ final class MutationTest extends TestCase
             $this->assertSame(7, $candidate->length());
             $this->assertSame([1, 1, 1, 1, 1, 1, 1], array_map($candidate->maximumAt(...), [0, 1, 2, 3, 4, 5, 6]));
 
-            $seen[implode(',', array_map(static fn (bool $value): string => $value ? 'true' : 'false', Sequences::booleansFor($candidate->choices(), 2)))] = true;
+            $seen[implode(',', array_map(static fn (bool $value): string => var_export($value, true), Sequences::booleansFor($candidate->choices(), 2)))] = true;
         }
 
         $this->assertEqualsCanonicalizing(

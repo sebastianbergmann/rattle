@@ -176,7 +176,9 @@ final class Runner implements InputRunner
 
             // an issue or a timeout that happened before a detection is how
             // the input fails
-            $this->failure ??= $detection;
+            if ($this->failure === null) {
+                $this->failure = $detection;
+            }
 
             $this->disarmAlarm();
 
@@ -205,12 +207,21 @@ final class Runner implements InputRunner
         $producedRequiredFeatures = false;
 
         if ($outcome !== Outcome::Rejected) {
-            $features                 = $job->reportAllFeatures() ? $this->newFeatures->all($edges) : $this->newFeatures->of($edges);
+            if ($job->reportAllFeatures()) {
+                $features = $this->newFeatures->all($edges);
+            } else {
+                $features = $this->newFeatures->of($edges);
+            }
+
             $producedRequiredFeatures = $job->requiredFeatures() !== [] && Features::produces($edges, $job->requiredFeatures());
         }
 
+        $sequence = null;
+
         // the sequence of a terse input is only reported when it is needed
-        $sequence = $job->isTerse() && $features === [] && !$producedRequiredFeatures ? null : $source->sequence();
+        if (!$job->isTerse() || $features !== [] || $producedRequiredFeatures) {
+            $sequence = $source->sequence();
+        }
 
         return $this->withPath($job, new Result($job->id(), $outcome, null, $sequence, $features, $drawnValues, [], $producedRequiredFeatures), $edges);
     }

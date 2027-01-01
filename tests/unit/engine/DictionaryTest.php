@@ -102,8 +102,14 @@ final class DictionaryTest extends TestCase
                 }
             }
 
+            $expectedNone = 0;
+
+            if ($tokens === []) {
+                $expectedNone = 64000 - $sentinels;
+            }
+
             $this->assertEqualsWithDelta(1000, $sentinels, 150);
-            $this->assertSame($tokens === [] ? 64000 - $sentinels : 0, $none);
+            $this->assertSame($expectedNone, $none);
             $this->assertSame(count($tokens), $dictionary->numberOfTokens());
         }
     }

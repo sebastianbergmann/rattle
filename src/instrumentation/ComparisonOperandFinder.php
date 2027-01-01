@@ -291,7 +291,11 @@ final class ComparisonOperandFinder extends NodeVisitorAbstract
         $lowercase = $name->toLowerString();
 
         if ($lowercase === 'self' || $lowercase === 'static') {
-            return $this->classes === [] ? null : end($this->classes);
+            if ($this->classes === []) {
+                return null;
+            }
+
+            return end($this->classes);
         }
 
         return $this->classesByName[strtolower($name->getLast())] ?? null;

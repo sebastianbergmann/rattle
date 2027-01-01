@@ -150,10 +150,13 @@ final readonly class FuzzCommand implements Command
             if (!$target->isBytesTarget() || !is_dir($arguments->seedsDirectory())) {
                 $executor->shutdown();
 
-                printf(
-                    $target->isBytesTarget() ? 'The seeds directory "%s" does not exist' . PHP_EOL : 'Raw seed files from "%s" can only be imported for a bytes target' . PHP_EOL,
-                    $arguments->seedsDirectory(),
-                );
+                $message = 'Raw seed files from "%s" can only be imported for a bytes target';
+
+                if ($target->isBytesTarget()) {
+                    $message = 'The seeds directory "%s" does not exist';
+                }
+
+                printf($message . PHP_EOL, $arguments->seedsDirectory());
 
                 return 2;
             }
@@ -185,13 +188,19 @@ final readonly class FuzzCommand implements Command
             $this->findingListener($status, null),
         );
 
-        $report       = $arguments->sarifFile() === null ? null : new SarifReport((string) getcwd());
+        $handler      = $findings;
+        $report       = null;
         $differential = null;
-        $differences  = null;
+        $check        = null;
+
+        if ($arguments->sarifFile() !== null) {
+            $report  = new SarifReport((string) getcwd());
+            $handler = new FindingRecorder($findings, $report, null);
+        }
 
         if ($phpBinaries !== []) {
-            $differential = $this->differentialExecutor($minimizationExecutor, $phpBinaries, $configuration, $stderr, null);
-            $handler      = new FindingProcessor(
+            $differential       = $this->differentialExecutor($minimizationExecutor, $phpBinaries, $configuration, $stderr, null);
+            $differencesHandler = new FindingProcessor(
                 new Minimizer($differential, $arguments->maximumNumberOfShrinkingAttempts(), $isInterrupted),
                 $store,
                 $target,
@@ -200,7 +209,11 @@ final readonly class FuzzCommand implements Command
                 $this->findingListener($status, null),
             );
 
-            $differences = new DifferenceFinder($differential, $report === null ? $handler : new FindingRecorder($handler, $report, null));
+            if ($report !== null) {
+                $differencesHandler = new FindingRecorder($differencesHandler, $report, null);
+            }
+
+            $check = (new DifferenceFinder($differential, $differencesHandler))->check(...);
         }
 
         $this->printHeader($target, $seed, $jobs, $configuration, $corpusDirectory, $numberOfStored, $findingsDirectory, $findings->numberOfKnownFindings(), $arguments->maximumNumberOfChoices(), $differential);
@@ -222,13 +235,13 @@ final readonly class FuzzCommand implements Command
             $corpus     = new Corpus($corpusDirectory),
             $dictionary = new Dictionary($tokens, Sentinels::tokens()),
             Mutator::create($corpus, $dictionary, $target->maximumNumberOfChoices()),
-            $report === null ? $findings : new FindingRecorder($findings, $report, null),
+            $handler,
             new EngineConfiguration($seed, $arguments->maximumNumberOfExecutions(), $maximumTime, $arguments->stopOnFinding()),
             $status->update(...),
             $this->inputLogger($log),
             $isInterrupted,
             null,
-            $differences === null ? null : $differences->check(...),
+            $check,
             $executionLog,
         );
 
@@ -272,9 +285,10 @@ final readonly class FuzzCommand implements Command
 
         if ($written !== null) {
             printf(
-                '%d token%s found in comparisons %s written to %s' . PHP_EOL,
+                '%d token%s that %s found in comparisons %s written to %s' . PHP_EOL,
                 $written,
-                $written === 1 ? ' that was' : 's that were',
+                $written === 1 ? '' : 's',
+                $written === 1 ? 'was' : 'were',
                 $written === 1 ? 'was' : 'were',
                 $arguments->cacheDirectory() . '/' . $name . '/dictionary.txt',
             );
@@ -284,7 +298,11 @@ final readonly class FuzzCommand implements Command
             return 2;
         }
 
-        return $statistics->findings > 0 ? 1 : 0;
+        if ($statistics->findings > 0) {
+            return 1;
+        }
+
+        return 0;
     }
 
     /**
@@ -319,7 +337,11 @@ final readonly class FuzzCommand implements Command
         $error = null;
 
         if ($properties === []) {
-            $error = 'The PHPUnit test suite has no properties' . ($phpunit->filter() === null ? '' : ' that match the filter');
+            $error = 'The PHPUnit test suite has no properties';
+
+            if ($phpunit->filter() !== null) {
+                $error .= ' that match the filter';
+            }
         } elseif (count($properties) > 1 && ($arguments->corpusDirectories() !== [] || $arguments->inputLog() !== null || $arguments->coverageLog() !== null)) {
             // the inputs of a corpus directory and the logs of the inputs
             // belong to one target
@@ -354,13 +376,19 @@ final readonly class FuzzCommand implements Command
             );
         }
 
+        $description = sprintf('PHPUnit test suite (%d properties)', count($properties));
+
+        if (count($properties) === 1) {
+            $description = 'PHPUnit test suite (1 property)';
+        }
+
         return $this->fuzzTogether(
             $arguments,
             $configuration->withTarget(''),
             $executor,
             $targets,
             true,
-            sprintf('PHPUnit test suite (%d propert%s)', count($properties), count($properties) === 1 ? 'y' : 'ies'),
+            $description,
             $stderr,
             $jobs,
             $seed,
@@ -479,20 +507,31 @@ final readonly class FuzzCommand implements Command
 
         $executionLog          = $this->executionLog($coverage, $targets[0]->name(), $seed, $jobs);
         $status                = new StatusLine(STDOUT, stream_isatty(STDOUT), static fn (): float => microtime(true));
-        $report                = $arguments->sarifFile() === null ? null : new SarifReport((string) getcwd());
+        $report                = null;
         $ids                   = new JobIds;
         $loader                = new InputLoader;
-        $log                   = $arguments->inputLog() !== null ? fopen($arguments->inputLog(), 'w') : null;
+        $log                   = null;
+        $comparison            = null;
         $engines               = [];
         $histories             = [];
         $minimizationExecutors = [];
         $numberOfStoredInputs  = 0;
         $numberOfKnownFindings = 0;
 
+        if ($arguments->sarifFile() !== null) {
+            $report = new SarifReport((string) getcwd());
+        }
+
+        if ($arguments->inputLog() !== null) {
+            $log = fopen($arguments->inputLog(), 'w');
+        }
+
         // the inputs of all targets are compared on the versions of PHP with
         // executors whose workers serve all targets, which are only started
         // when they are needed
-        $comparison = $phpBinaries === [] ? null : $this->differentialExecutor(new ProcessExecutor($configuration, 1, $stderr), $phpBinaries, $configuration, $stderr, null);
+        if ($phpBinaries !== []) {
+            $comparison = $this->differentialExecutor(new ProcessExecutor($configuration, 1, $stderr), $phpBinaries, $configuration, $stderr, null);
+        }
 
         foreach ($targets as $index => $target) {
             $name            = $target->name();
@@ -522,11 +561,16 @@ final readonly class FuzzCommand implements Command
 
             $numberOfKnownFindings += $findings->numberOfKnownFindings();
 
-            $differences = null;
+            $handler = $findings;
+            $check   = null;
+
+            if ($report !== null) {
+                $handler = $this->findingRecorder($findings, $report, $name, $properties);
+            }
 
             if ($comparison !== null) {
-                $differential = $comparison->forTarget($name);
-                $handler      = new FindingProcessor(
+                $differential       = $comparison->forTarget($name);
+                $differencesHandler = new FindingProcessor(
                     new Minimizer($differential, $arguments->maximumNumberOfShrinkingAttempts(), $isInterrupted),
                     new FindingStore($arguments->findingsDirectory() . '/' . $target->directory()),
                     $target->description(),
@@ -535,7 +579,11 @@ final readonly class FuzzCommand implements Command
                     $this->findingListener($status, $name),
                 );
 
-                $differences = new DifferenceFinder($differential, $report === null ? $handler : $this->findingRecorder($handler, $report, $name, $properties));
+                if ($report !== null) {
+                    $differencesHandler = $this->findingRecorder($differencesHandler, $report, $name, $properties);
+                }
+
+                $check = (new DifferenceFinder($differential, $differencesHandler))->check(...);
             }
 
             $corpus = new Corpus($corpusDirectory);
@@ -545,7 +593,7 @@ final readonly class FuzzCommand implements Command
                 $corpus,
                 $target->dictionary(),
                 Mutator::create($corpus, $target->dictionary(), $target->description()->maximumNumberOfChoices()),
-                $report === null ? $findings : $this->findingRecorder($findings, $report, $name, $properties),
+                $handler,
                 // every target draws from a random number generator of its
                 // own, so that the targets are not mutated in lockstep
                 new EngineConfiguration(Engine::seedOf($seed, $index), $arguments->maximumNumberOfExecutions(), null, $arguments->stopOnFinding(), EngineConfiguration::DEFAULT_BATCH_SIZE, $name),
@@ -553,13 +601,19 @@ final readonly class FuzzCommand implements Command
                 $this->inputLogger($log),
                 $isInterrupted,
                 $ids,
-                $differences === null ? null : $differences->check(...),
+                $check,
                 $executionLog,
             );
 
             $engines[$name]->start($initialInputs);
 
             $histories[$name] = TargetHistory::fromFile($this->historyFile($arguments, $target->directory()), $name);
+        }
+
+        $sources = implode(', ', $configuration->sources());
+
+        if ($configuration->sources() === []) {
+            $sources = 'none, no code is instrumented';
         }
 
         printf(
@@ -572,7 +626,7 @@ final readonly class FuzzCommand implements Command
             $description,
             $seed,
             $jobs,
-            $configuration->sources() === [] ? 'none, no code is instrumented' : implode(', ', $configuration->sources()),
+            $sources,
             $arguments->cacheDirectory(),
             $numberOfStoredInputs,
             $numberOfStoredInputs === 1 ? '' : 's',
@@ -654,7 +708,13 @@ final readonly class FuzzCommand implements Command
 
         print PHP_EOL;
 
-        $this->printTable($engines, $scheduler->histories(), $properties ? 'Property' : 'Target');
+        $heading = 'Target';
+
+        if ($properties) {
+            $heading = 'Property';
+        }
+
+        $this->printTable($engines, $scheduler->histories(), $heading);
         $this->printSummary($totals, $isInterrupted());
 
         $written = null;
@@ -664,9 +724,10 @@ final readonly class FuzzCommand implements Command
 
             if ($written !== null && !$properties) {
                 printf(
-                    '%d token%s found in comparisons %s written to %s' . PHP_EOL,
+                    '%d token%s that %s found in comparisons %s written to %s' . PHP_EOL,
                     $written,
-                    $written === 1 ? ' that was' : 's that were',
+                    $written === 1 ? '' : 's',
+                    $written === 1 ? 'was' : 'were',
                     $written === 1 ? 'was' : 'were',
                     $arguments->cacheDirectory() . '/' . $target->directory() . '/dictionary.txt',
                 );
@@ -676,9 +737,10 @@ final readonly class FuzzCommand implements Command
         // the properties share the dictionary
         if ($written !== null && $properties) {
             printf(
-                '%d token%s found in comparisons %s written to the dictionary.txt of every property.' . PHP_EOL,
+                '%d token%s that %s found in comparisons %s written to the dictionary.txt of every property.' . PHP_EOL,
                 $written,
-                $written === 1 ? ' that was' : 's that were',
+                $written === 1 ? '' : 's',
+                $written === 1 ? 'was' : 'were',
                 $written === 1 ? 'was' : 'were',
             );
         }
@@ -687,7 +749,11 @@ final readonly class FuzzCommand implements Command
             return 2;
         }
 
-        return $totals->findings > 0 ? 1 : 0;
+        if ($totals->findings > 0) {
+            return 1;
+        }
+
+        return 0;
     }
 
     /**
@@ -737,7 +803,11 @@ final readonly class FuzzCommand implements Command
      */
     private function findingRecorder(FindingHandler $handler, SarifReport $report, string $name, bool $properties): FindingRecorder
     {
-        return $properties ? new FindingRecorder($handler, $report, $name) : new FindingRecorder($handler, $report, null, $name);
+        if ($properties) {
+            return new FindingRecorder($handler, $report, $name);
+        }
+
+        return new FindingRecorder($handler, $report, null, $name);
     }
 
     /**
@@ -776,21 +846,30 @@ final readonly class FuzzCommand implements Command
      */
     private function printSummary(Statistics $statistics, bool $interrupted): void
     {
+        if ($interrupted) {
+            print 'Interrupted. ';
+        }
+
         printf(
-            '%s%d new finding%s, %d known finding%s found again.' . PHP_EOL,
-            $interrupted ? 'Interrupted. ' : '',
+            '%d new finding%s, %d known finding%s %s found again.' . PHP_EOL,
             $statistics->findings,
             $statistics->findings === 1 ? '' : 's',
             $statistics->duplicateFindings,
-            $statistics->duplicateFindings === 1 ? ' was' : 's were',
+            $statistics->duplicateFindings === 1 ? '' : 's',
+            $statistics->duplicateFindings === 1 ? 'was' : 'were',
         );
 
         if ($statistics->reducedEntries > 0) {
+            $replaced = 'entries were replaced with inputs';
+
+            if ($statistics->reducedEntries === 1) {
+                $replaced = 'entry was replaced with an input';
+            }
+
             printf(
-                '%d corpus entr%s replaced with %s that %s fewer choices and produce%s the same features.' . PHP_EOL,
+                '%d corpus %s that %s fewer choices and produce%s the same features.' . PHP_EOL,
                 $statistics->reducedEntries,
-                $statistics->reducedEntries === 1 ? 'y was' : 'ies were',
-                $statistics->reducedEntries === 1 ? 'an input' : 'inputs',
+                $replaced,
                 $statistics->reducedEntries === 1 ? 'has' : 'have',
                 $statistics->reducedEntries === 1 ? 's' : '',
             );
@@ -922,7 +1001,13 @@ final readonly class FuzzCommand implements Command
             }
         }
 
-        return sprintf('%s: %d of %d, ', $properties ? 'properties' : 'targets', $active, count($engines));
+        $label = 'targets';
+
+        if ($properties) {
+            $label = 'properties';
+        }
+
+        return sprintf('%s: %d of %d, ', $label, $active, count($engines));
     }
 
     /**
@@ -937,20 +1022,26 @@ final readonly class FuzzCommand implements Command
     {
         return static function (Minimization $minimization, string $directory) use ($status, $property): void
         {
-            $notes = [];
+            $note = '';
 
             if ($minimization->isFlaky()) {
-                $notes[] = 'flaky, not minimized';
+                $note = ' (flaky, not minimized)';
             } elseif (!$minimization->minimalInputReproduced()) {
-                $notes[] = 'the minimal input did not fail again, kept the input as found';
+                $note = ' (the minimal input did not fail again, kept the input as found)';
+            }
+
+            $target = '';
+
+            if ($property !== null) {
+                $target = '         ' . $property . PHP_EOL;
             }
 
             $status->finding(
                 sprintf(
                     'Finding: %s%s' . PHP_EOL . '%s         %s',
                     $minimization->failure()->describe(),
-                    $notes === [] ? '' : ' (' . implode(', ', $notes) . ')',
-                    $property === null ? '' : '         ' . $property . PHP_EOL,
+                    $note,
+                    $target,
                     $directory,
                 ),
             );
@@ -972,7 +1063,13 @@ final readonly class FuzzCommand implements Command
 
         return static function (Job $job) use ($log): void
         {
-            fwrite($log, $job->isReplay() ? 'replay ' . implode(',', $job->choices()) . "\n" : 'generate ' . $job->seed() . "\n");
+            if ($job->isReplay()) {
+                fwrite($log, 'replay ' . implode(',', $job->choices()) . "\n");
+
+                return;
+            }
+
+            fwrite($log, 'generate ' . $job->seed() . "\n");
         };
     }
 
@@ -1114,6 +1211,17 @@ final readonly class FuzzCommand implements Command
 
     private function printHeader(TargetDescription $target, int $seed, int $jobs, WorkerConfiguration $configuration, string $corpusDirectory, int $numberOfStoredInputs, string $findingsDirectory, int $numberOfKnownFindings, int $maximumNumberOfChoices, ?DifferentialExecutor $differential): void
     {
+        $kind    = 'structured';
+        $sources = implode(', ', $configuration->sources());
+
+        if ($target->isBytesTarget()) {
+            $kind = sprintf('bytes, at most %d', $target->maximumLength());
+        }
+
+        if ($configuration->sources() === []) {
+            $sources = 'none, no code is instrumented';
+        }
+
         printf(
             'Target:   %s (%s)' . PHP_EOL .
             'Seed:     %d' . PHP_EOL .
@@ -1122,10 +1230,10 @@ final readonly class FuzzCommand implements Command
             'Corpus:   %s (%d stored input%s)' . PHP_EOL .
             'Findings: %s (%d known)' . PHP_EOL,
             $target->name(),
-            $target->isBytesTarget() ? sprintf('bytes, at most %d', $target->maximumLength()) : 'structured',
+            $kind,
             $seed,
             $jobs,
-            $configuration->sources() === [] ? 'none, no code is instrumented' : implode(', ', $configuration->sources()),
+            $sources,
             $corpusDirectory,
             $numberOfStoredInputs,
             $numberOfStoredInputs === 1 ? '' : 's',

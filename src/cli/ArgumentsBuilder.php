@@ -136,7 +136,11 @@ final readonly class ArgumentsBuilder
 
             // the properties of a PHPUnit test suite are fuzzed instead of a
             // fuzz target
-            $expected = $phpunit && ($command === 'fuzz' || $command === 'regress') ? [] : self::COMMANDS[$command]['arguments'];
+            $expected = self::COMMANDS[$command]['arguments'];
+
+            if ($phpunit && ($command === 'fuzz' || $command === 'regress')) {
+                $expected = [];
+            }
 
             // several targets are fuzzed together: target files, directories
             // of target files, or both
@@ -157,9 +161,17 @@ final readonly class ArgumentsBuilder
                 throw new ArgumentsBuilderException(sprintf('Too many arguments for the "%s" command', $command));
             }
 
-            $target  = $positional[0] ?? null;
-            $input   = $several ? null : ($positional[1] ?? null);
-            $targets = $several ? $positional : ($target === null ? [] : [$target]);
+            $target = $positional[0] ?? null;
+
+            if ($several) {
+                $targets = $positional;
+            } else {
+                $input = $positional[1] ?? null;
+
+                if ($target !== null) {
+                    $targets = [$target];
+                }
+            }
         } elseif (isset($options[1][0])) {
             throw new ArgumentsBuilderException(sprintf('Unknown command "%s"', $options[1][0]));
         }
@@ -372,7 +384,11 @@ final readonly class ArgumentsBuilder
         }
 
         if ($numberOfExecutionsPerWorker === null) {
-            $numberOfExecutionsPerWorker = $opcache ? WorkerConfiguration::DEFAULT_NUMBER_OF_EXECUTIONS_PER_WORKER_WITH_OPCACHE : WorkerConfiguration::DEFAULT_NUMBER_OF_EXECUTIONS_PER_WORKER;
+            $numberOfExecutionsPerWorker = WorkerConfiguration::DEFAULT_NUMBER_OF_EXECUTIONS_PER_WORKER;
+
+            if ($opcache) {
+                $numberOfExecutionsPerWorker = WorkerConfiguration::DEFAULT_NUMBER_OF_EXECUTIONS_PER_WORKER_WITH_OPCACHE;
+            }
         }
 
         return new Arguments(

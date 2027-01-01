@@ -112,7 +112,11 @@ final class FileStreamWrapperTest extends TestCase
 
             $path = $this->directory . '/' . $entry;
 
-            is_dir($path) && !is_link($path) ? rmdir($path) : unlink($path);
+            if (is_dir($path) && !is_link($path)) {
+                rmdir($path);
+            } else {
+                unlink($path);
+            }
         }
 
         rmdir($this->directory);

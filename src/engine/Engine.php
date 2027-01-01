@@ -491,10 +491,14 @@ final class Engine
             return;
         }
 
+        $entry   = null;
+        $finding = null;
+
         // an input that produced no feature that is new to the worker is not
         // added to the corpus, and its result has no sequence
-        $entry   = $result->features() === [] ? null : $this->corpus->add($result->sequence(), $result->features());
-        $finding = null;
+        if ($result->features() !== []) {
+            $entry = $this->corpus->add($result->sequence(), $result->features());
+        }
 
         if ($entry !== null) {
             $finding = $this->check($result, $job);

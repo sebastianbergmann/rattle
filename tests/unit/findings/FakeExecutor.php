@@ -49,7 +49,11 @@ final class FakeExecutor implements Executor
 
     public function capacity(): int
     {
-        return $this->pending === [] ? 1 : 0;
+        if ($this->pending === []) {
+            return 1;
+        }
+
+        return 0;
     }
 
     public function submit(array $jobs): void

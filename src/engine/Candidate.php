@@ -414,7 +414,9 @@ final class Candidate
             return;
         }
 
-        $maxima ??= array_fill(0, $length, null);
+        if ($maxima === null) {
+            $maxima = array_fill(0, $length, null);
+        }
 
         array_splice($this->choices, $position, 0, $choices);
         array_splice($this->maxima, $position, 0, $maxima);

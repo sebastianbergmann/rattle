@@ -626,8 +626,13 @@ final class ProcessExecutor implements Executor
                     $properties[] = ProtocolData::nonEmptyString($property);
                 }
 
-                $this->properties ??= $properties;
-                $this->target ??= new TargetDescription(self::TEST_SUITE, null, $maximumNumberOfChoices);
+                if ($this->properties === null) {
+                    $this->properties = $properties;
+                }
+
+                if ($this->target === null) {
+                    $this->target = new TargetDescription(self::TEST_SUITE, null, $maximumNumberOfChoices);
+                }
 
                 return;
             }
@@ -637,7 +642,9 @@ final class ProcessExecutor implements Executor
             throw new WorkerException(sprintf('The worker sent an invalid handshake: %s', $e->getMessage()), 0, $e);
         }
 
-        $this->target ??= new TargetDescription($name, $maximumLength, $maximumNumberOfChoices);
+        if ($this->target === null) {
+            $this->target = new TargetDescription($name, $maximumLength, $maximumNumberOfChoices);
+        }
     }
 
     /**
@@ -685,7 +692,9 @@ final class ProcessExecutor implements Executor
             $this->targetFiles = $files;
         }
 
-        $this->target ??= new TargetDescription(self::TARGETS, null, $maximumNumberOfChoices);
+        if ($this->target === null) {
+            $this->target = new TargetDescription(self::TARGETS, null, $maximumNumberOfChoices);
+        }
     }
 
     private function startupFailure(string $message, WorkerProcess $worker): string

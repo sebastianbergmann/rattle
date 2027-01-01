@@ -170,10 +170,16 @@ final class BlockFinder extends NodeVisitorAbstract
         }
 
         if ($node instanceof Stmt\Case_) {
+            $position = $node->getStartTokenPos();
+
+            if ($node->cond !== null) {
+                $position = $node->cond->getEndTokenPos();
+            }
+
             // the colon or semicolon after the value of the case, or after
             // the keyword default; the parentheses around a value are not
             // part of its node
-            $index = $this->significantTokenAfter($node->cond !== null ? $node->cond->getEndTokenPos() : $node->getStartTokenPos());
+            $index = $this->significantTokenAfter($position);
 
             while ($this->token($index)->text === ')') {
                 $index = $this->significantTokenAfter($index);

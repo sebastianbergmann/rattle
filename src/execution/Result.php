@@ -158,24 +158,38 @@ final readonly class Result
             throw new ProtocolException('Invalid number of instrumented files');
         }
 
-        $path = isset($data['path']) ? ProtocolData::nonEmptyString($data['path']) : null;
+        $sequence     = null;
+        $path         = null;
+        $pathFeatures = null;
+
+        if (isset($data['path'])) {
+            $path = ProtocolData::nonEmptyString($data['path']);
+        }
 
         if ($path === null && isset($data['pathFeatures'])) {
             throw new ProtocolException('Invalid path');
+        }
+
+        if (isset($data['sequence'])) {
+            $sequence = self::sequenceFromArray(ProtocolData::array($data['sequence']));
+        }
+
+        if (isset($data['pathFeatures'])) {
+            $pathFeatures = ProtocolData::listOfIntegers($data['pathFeatures']);
         }
 
         return new self(
             $id,
             $outcome,
             $failure,
-            isset($data['sequence']) ? self::sequenceFromArray(ProtocolData::array($data['sequence'])) : null,
+            $sequence,
             ProtocolData::listOfIntegers($data['features'] ?? null),
             $drawnValues,
             $tokens,
             ($data['producedRequiredFeatures'] ?? false) === true,
             $instrumentedFiles,
             $path,
-            isset($data['pathFeatures']) ? ProtocolData::listOfIntegers($data['pathFeatures']) : null,
+            $pathFeatures,
             self::blockMapsFromArray($data['blockMaps'] ?? []),
         );
     }

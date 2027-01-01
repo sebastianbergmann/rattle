@@ -83,7 +83,11 @@ final readonly class RunCommand implements Command
             print PHP_EOL . 'Values:' . PHP_EOL;
 
             foreach ($drawnValues as $line) {
-                print ($line === '' ? '' : '  ' . str_replace("\n", "\n  ", $line)) . PHP_EOL;
+                if ($line !== '') {
+                    print '  ' . str_replace("\n", "\n  ", $line);
+                }
+
+                print PHP_EOL;
             }
 
             return;
@@ -132,7 +136,11 @@ final readonly class RunCommand implements Command
 
             self::printResult($result, $arguments->phpunit());
 
-            return $result->isFinding() ? 1 : 0;
+            if ($result->isFinding()) {
+                return 1;
+            }
+
+            return 0;
         }
 
         // the input is run on every version of PHP, and its outcomes are
@@ -159,6 +167,10 @@ final readonly class RunCommand implements Command
 
         print 'The outcome is the same on all versions of PHP.' . PHP_EOL;
 
-        return $failed ? 1 : 0;
+        if ($failed) {
+            return 1;
+        }
+
+        return 0;
     }
 }

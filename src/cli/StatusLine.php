@@ -99,9 +99,14 @@ final class StatusLine
             $this->warnWhenNothingWasInstrumented($statistics);
         }
 
-        $now = ($this->clock)();
+        $now      = ($this->clock)();
+        $interval = 10.0;
 
-        if ($now - $this->lastUpdate < ($this->terminal ? 1.0 : 10.0)) {
+        if ($this->terminal) {
+            $interval = 1.0;
+        }
+
+        if ($now - $this->lastUpdate < $interval) {
             return;
         }
 

@@ -36,10 +36,20 @@ final readonly class PropertyDirectory
      */
     public static function nameOf(string $id): string
     {
+        $name      = $id;
+        $hash      = substr(hash('sha256', $id), 0, 8);
         $separator = strrpos($id, '\\');
-        $name      = $separator === false ? $id : substr($id, $separator + 1);
-        $name      = trim(strtolower((string) preg_replace('/[^A-Za-z0-9]+/', '-', $name)), '-');
 
-        return ($name === '' ? '' : $name . '-') . substr(hash('sha256', $id), 0, 8);
+        if ($separator !== false) {
+            $name = substr($id, $separator + 1);
+        }
+
+        $name = trim(strtolower((string) preg_replace('/[^A-Za-z0-9]+/', '-', $name)), '-');
+
+        if ($name === '') {
+            return $hash;
+        }
+
+        return $name . '-' . $hash;
     }
 }

@@ -76,9 +76,14 @@ final class SentinelCommand
             return;
         }
 
-        $pid       = (int) getmypid();
-        $parent    = getenv(self::DIRECTORY_VARIABLE);
-        $directory = ($parent !== false && is_dir($parent) ? $parent : sys_get_temp_dir()) . '/rattle-sentinel-' . $pid . '-' . bin2hex(random_bytes(4));
+        $pid    = (int) getmypid();
+        $parent = getenv(self::DIRECTORY_VARIABLE);
+
+        if ($parent === false || !is_dir($parent)) {
+            $parent = sys_get_temp_dir();
+        }
+
+        $directory = $parent . '/rattle-sentinel-' . $pid . '-' . bin2hex(random_bytes(4));
         $command   = $directory . '/' . Sentinels::NAME;
 
         mkdir($directory, 0o700);
@@ -90,7 +95,13 @@ final class SentinelCommand
         self::$asynchronousSignals = pcntl_async_signals(true);
         self::$previousHandler     = pcntl_signal_get_handler(SIGUSR2);
 
-        self::setPath(self::$path === false || self::$path === '' ? $directory : self::$path . ':' . $directory);
+        $path = $directory;
+
+        if (self::$path !== false && self::$path !== '') {
+            $path = self::$path . ':' . $directory;
+        }
+
+        self::setPath($path);
 
         pcntl_signal(
             SIGUSR2,

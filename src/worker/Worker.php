@@ -119,9 +119,17 @@ final class Worker
 
         $this->prepareProcess();
 
-        $phpunit = $this->configuration->phpunit();
-        $targets = $this->configuration->targets();
-        $hook    = new IncludeHook(new Instrumentor($this->operands, $this->blockMaps), $this->configuration->sources(), $phpunit === null ? ($targets === [] ? [$this->configuration->target()] : $targets) : []);
+        $phpunit  = $this->configuration->phpunit();
+        $targets  = $this->configuration->targets();
+        $excluded = $targets;
+
+        if ($phpunit !== null) {
+            $excluded = [];
+        } elseif ($targets === []) {
+            $excluded = [$this->configuration->target()];
+        }
+
+        $hook = new IncludeHook(new Instrumentor($this->operands, $this->blockMaps), $this->configuration->sources(), $excluded);
 
         try {
             $hook->register();
@@ -165,7 +173,11 @@ final class Worker
                                 throw new ProtocolException('An input does not name a property of the test suite');
                             }
 
-                            return $runners[$property] ??= new PropertyExampleRunner($api, $property, $this->configuration->timeout(), $this->configuration->maximumNumberOfChoices(), $workingDirectory);
+                            if (!isset($runners[$property])) {
+                                $runners[$property] = new PropertyExampleRunner($api, $property, $this->configuration->timeout(), $this->configuration->maximumNumberOfChoices(), $workingDirectory);
+                            }
+
+                            return $runners[$property];
                         },
                     );
                 }
@@ -353,7 +365,11 @@ final class Worker
         foreach ($this->blockMaps->takeUnreported() as $map) {
             $file = $this->location?->file($map->file()) ?? '';
 
-            $maps[] = $file === '' ? $map : $map->withFile($file);
+            if ($file !== '') {
+                $map = $map->withFile($file);
+            }
+
+            $maps[] = $map;
         }
 
         return $maps;

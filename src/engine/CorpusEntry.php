@@ -57,7 +57,9 @@ final class CorpusEntry
 
     public function candidate(): Candidate
     {
-        $this->candidate ??= Candidate::from($this->sequence);
+        if ($this->candidate === null) {
+            $this->candidate = Candidate::from($this->sequence);
+        }
 
         return clone $this->candidate;
     }

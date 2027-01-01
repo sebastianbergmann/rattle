@@ -59,7 +59,11 @@ final readonly class RegressCommand implements Command
         }
 
         $phpunit = $configuration->phpunit();
-        $report  = $arguments->sarifFile() === null ? null : new SarifReport((string) getcwd());
+        $report  = null;
+
+        if ($arguments->sarifFile() !== null) {
+            $report = new SarifReport((string) getcwd());
+        }
 
         if ($phpunit === null && $configuration->targets() === []) {
             $outcome = $this->regress($arguments, $configuration, null, $report, $phpBinaries);
@@ -99,7 +103,13 @@ final readonly class RegressCommand implements Command
         }
 
         if ($properties === []) {
-            print 'The PHPUnit test suite has no properties' . ($phpunit->filter() === null ? '' : ' that match the filter') . PHP_EOL;
+            $message = 'The PHPUnit test suite has no properties';
+
+            if ($phpunit->filter() !== null) {
+                $message .= ' that match the filter';
+            }
+
+            print $message . PHP_EOL;
 
             return 2;
         }
@@ -118,7 +128,13 @@ final readonly class RegressCommand implements Command
             $total['invalid']  += $outcome['invalid'];
         }
 
-        return $this->finish($total, sprintf(' of %d propert%s', count($properties), count($properties) === 1 ? 'y' : 'ies'), $setup, $report, $arguments);
+        $of = sprintf(' of %d properties', count($properties));
+
+        if (count($properties) === 1) {
+            $of = ' of 1 property';
+        }
+
+        return $this->finish($total, $of, $setup, $report, $arguments);
     }
 
     /**
@@ -163,10 +179,10 @@ final readonly class RegressCommand implements Command
      */
     private function regress(Arguments $arguments, WorkerConfiguration $configuration, ?string $property, ?SarifReport $report, array $phpBinaries, ?array &$targetFiles = null): ?array
     {
-        $directory = $property === null ? null : PropertyDirectory::nameOf($property);
+        $paths = null;
 
-        if ($directory !== null) {
-            $paths = $this->inputsIn($arguments, $directory);
+        if ($property !== null) {
+            $paths = $this->inputsIn($arguments, PropertyDirectory::nameOf($property));
 
             if ($paths === []) {
                 return ['replayed' => 0, 'failed' => 0, 'invalid' => 0];
@@ -202,7 +218,9 @@ final readonly class RegressCommand implements Command
             $targetFiles[$name] = $configuration->target();
         }
 
-        $paths ??= $this->inputsIn($arguments, $target->name());
+        if ($paths === null) {
+            $paths = $this->inputsIn($arguments, $target->name());
+        }
 
         $jobs    = [];
         $files   = [];
@@ -265,9 +283,15 @@ final readonly class RegressCommand implements Command
                 $versions[$label] = $result;
 
                 if ($result->isFinding()) {
+                    $version = '';
+
+                    if ($phpBinaries !== []) {
+                        $version = ' on ' . $label;
+                    }
+
                     printf(
                         'Fails%s: %s' . PHP_EOL . '       %s' . PHP_EOL,
-                        $phpBinaries === [] ? '' : ' on ' . $label,
+                        $version,
                         $files[$job->id()] ?? '',
                         $result->failure()->describe(),
                     );
@@ -343,16 +367,25 @@ final readonly class RegressCommand implements Command
      */
     private function summarize(array $outcome, string $of): int
     {
+        $failed = $outcome['failed'] > 0 || $outcome['invalid'] > 0;
+
+        if ($failed) {
+            print PHP_EOL;
+        }
+
         printf(
-            '%sReplayed %d input%s%s, %d failed.' . PHP_EOL,
-            $outcome['failed'] > 0 || $outcome['invalid'] > 0 ? PHP_EOL : '',
+            'Replayed %d input%s%s, %d failed.' . PHP_EOL,
             $outcome['replayed'],
             $outcome['replayed'] === 1 ? '' : 's',
             $of,
             $outcome['failed'],
         );
 
-        return $outcome['failed'] > 0 || $outcome['invalid'] > 0 ? 1 : 0;
+        if ($failed) {
+            return 1;
+        }
+
+        return 0;
     }
 
     /**

@@ -100,26 +100,31 @@ final readonly class FindingStore
             $this->write($directory . '/input.bin', BytesEncoding::bytesFor($minimization->minimal()->choices(), $maximumLength));
         }
 
-        $shrinking = $minimization->shrinking();
+        $shrinking    = $minimization->shrinking();
+        $howMinimized = null;
+
+        if ($shrinking !== null) {
+            $howMinimized = [
+                'attempts'        => $shrinking->numberOfAttempts(),
+                'steps'           => $shrinking->numberOfSteps(),
+                'budgetExhausted' => $shrinking->budgetExhausted(),
+                'interrupted'     => $shrinking->interrupted(),
+            ];
+        }
 
         $this->write(
             $directory . '/finding.json',
             json_encode(
                 [
-                    'kind'         => $signature->kind(),
-                    'signature'    => $signature->text(),
-                    'description'  => $signature->description(),
-                    'message'      => $failure->message(),
-                    'trace'        => $failure->trace(),
-                    'drawnValues'  => $minimization->drawnValues(),
-                    'flaky'        => $minimization->isFlaky(),
-                    'minimized'    => $minimization->minimalInputReproduced(),
-                    'minimization' => $shrinking === null ? null : [
-                        'attempts'        => $shrinking->numberOfAttempts(),
-                        'steps'           => $shrinking->numberOfSteps(),
-                        'budgetExhausted' => $shrinking->budgetExhausted(),
-                        'interrupted'     => $shrinking->interrupted(),
-                    ],
+                    'kind'          => $signature->kind(),
+                    'signature'     => $signature->text(),
+                    'description'   => $signature->description(),
+                    'message'       => $failure->message(),
+                    'trace'         => $failure->trace(),
+                    'drawnValues'   => $minimization->drawnValues(),
+                    'flaky'         => $minimization->isFlaky(),
+                    'minimized'     => $minimization->minimalInputReproduced(),
+                    'minimization'  => $howMinimized,
                     'seed'          => $seed,
                     'rattleVersion' => Application::version(),
                     'phpVersion'    => PHP_VERSION,

@@ -65,7 +65,13 @@ final readonly class Setup
             $phpunit = new PhpunitTestSuite($configurationFile, $arguments->phpunitFilter());
         } else {
             $targets = $this->targetFiles($arguments, $bootstrap);
-            $target  = count($targets) === 1 ? $targets[0] : '';
+            $target  = '';
+
+            // one target file is the target, several ones are the targets
+            if (count($targets) === 1) {
+                $target  = $targets[0];
+                $targets = [];
+            }
         }
 
         if ($bootstrap !== null && !is_file($bootstrap)) {
@@ -95,7 +101,7 @@ final readonly class Setup
             $arguments->numberOfExecutionsPerWorker(),
             $phpunit,
             $arguments->opcache(),
-            count($targets) > 1 ? $targets : [],
+            $targets,
         );
     }
 
@@ -157,9 +163,10 @@ final readonly class Setup
         }
 
         printf(
-            '%d finding%s written to %s in SARIF.' . PHP_EOL,
+            '%d finding%s %s written to %s in SARIF.' . PHP_EOL,
             $report->numberOfResults(),
-            $report->numberOfResults() === 1 ? ' was' : 's were',
+            $report->numberOfResults() === 1 ? '' : 's',
+            $report->numberOfResults() === 1 ? 'was' : 'were',
             $file,
         );
 
@@ -180,16 +187,31 @@ final readonly class Setup
     {
         $files     = [];
         $realpaths = [];
-        $excluded  = $bootstrap === null ? false : realpath($bootstrap);
+        $excluded  = false;
+        $targets   = $arguments->targets();
 
-        foreach ($arguments->targets() === [] ? [''] : $arguments->targets() as $target) {
+        if ($bootstrap !== null) {
+            $excluded = realpath($bootstrap);
+        }
+
+        if ($targets === []) {
+            $targets = [''];
+        }
+
+        foreach ($targets as $target) {
             if ($target !== '' && is_file($target)) {
                 $given = [$target];
             } elseif ($target !== '' && is_dir($target) && ($arguments->command() === 'fuzz' || $arguments->command() === 'regress')) {
                 $given   = [];
                 $entries = scandir($target);
 
-                foreach ($entries === false ? [] : $entries as $entry) {
+                if ($entries === false) {
+                    // @codeCoverageIgnoreStart
+                    $entries = [];
+                    // @codeCoverageIgnoreEnd
+                }
+
+                foreach ($entries as $entry) {
                     $file = rtrim($target, '/') . '/' . $entry;
 
                     if (str_ends_with($entry, '.php') && is_file($file) && realpath($file) !== $excluded) {

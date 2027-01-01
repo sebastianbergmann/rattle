@@ -214,7 +214,9 @@ final readonly class Location
             }
 
             // the frames of a recursion lie in a few files
-            $isFile[$frame['file']] ??= is_file($frame['file']);
+            if (!isset($isFile[$frame['file']])) {
+                $isFile[$frame['file']] = is_file($frame['file']);
+            }
 
             if ($isFile[$frame['file']]) {
                 $result[] = ['file' => $this->file($frame['file']), 'line' => $frame['line']];
@@ -292,10 +294,15 @@ final readonly class Location
                 $collapsed[] = $line;
             }
 
+            $repeated = sprintf('%d frames above are', $length);
+
+            if ($length === 1) {
+                $repeated = 'frame above is';
+            }
+
             $collapsed[] = sprintf(
-                '(the %s above %s repeated %s more times)',
-                $length === 1 ? 'frame' : $length . ' frames',
-                $length === 1 ? 'is' : 'are',
+                '(the %s repeated %s more times)',
+                $repeated,
                 number_format($repetitions - 1),
             );
 
