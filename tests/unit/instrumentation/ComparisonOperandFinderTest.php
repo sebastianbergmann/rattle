@@ -86,7 +86,7 @@ final class ComparisonOperandFinderTest extends TestCase
 
         $finder = new ComparisonOperandFinder;
 
-        (new NodeTraverser($finder))->traverse($ast);
+        new NodeTraverser($finder)->traverse($ast);
 
         return $finder->operands();
     }

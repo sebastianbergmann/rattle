@@ -79,7 +79,7 @@ final class DictionaryTest extends TestCase
     public function testIsEmptyWithoutTokensAndSentinels(): void
     {
         $this->assertTrue((new Dictionary)->isEmpty());
-        $this->assertFalse((new Dictionary([], ['sentinel']))->isEmpty());
+        $this->assertFalse(new Dictionary([], ['sentinel'])->isEmpty());
         $this->assertNull((new Dictionary)->randomToken(new Randomizer(new Xoshiro256StarStar(1))));
     }
 

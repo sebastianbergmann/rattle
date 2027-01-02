@@ -169,7 +169,7 @@ final class DifferentialExecutorTest extends TestCase
         $first  = new FakeExecutor($passed);
         $second = new FakeExecutor($passed);
 
-        $executor = (new DifferentialExecutor(['PHP 8.5' => $first, 'PHP 8.6' => $second]))->forTarget('ParserTest::testRoundTrip');
+        $executor = new DifferentialExecutor(['PHP 8.5' => $first, 'PHP 8.6' => $second])->forTarget('ParserTest::testRoundTrip');
 
         $this->assertSame(['PHP 8.5', 'PHP 8.6'], array_keys($executor->executeOnEach(Job::replay(1, [1]))));
         $this->assertSame('ParserTest::testRoundTrip', ($first->executed[0] ?? null)?->target());
@@ -183,7 +183,7 @@ final class DifferentialExecutorTest extends TestCase
 
     private function resultFor(string $bytes): Result
     {
-        return (new InProcessExecutor(new Runner(Target::bytes('target', static fn (string $bytes) => null, 16), 100, 0, false)))->execute(Job::replay(1, BytesEncoding::choicesFor($bytes, 16)));
+        return new InProcessExecutor(new Runner(Target::bytes('target', static fn (string $bytes) => null, 16), 100, 0, false))->execute(Job::replay(1, BytesEncoding::choicesFor($bytes, 16)));
     }
 
     /**

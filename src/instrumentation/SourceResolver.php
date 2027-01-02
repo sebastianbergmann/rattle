@@ -96,7 +96,7 @@ final readonly class SourceResolver
             return [];
         }
 
-        $entries = (new DOMXPath($document))->query('/phpunit/source/include/directory|/phpunit/source/include/file');
+        $entries = new DOMXPath($document)->query('/phpunit/source/include/directory|/phpunit/source/include/file');
 
         if ($entries === false) {
             // @codeCoverageIgnoreStart

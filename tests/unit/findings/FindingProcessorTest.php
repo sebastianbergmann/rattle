@@ -144,7 +144,7 @@ final class FindingProcessorTest extends TestCase
         $this->assertSame(['attempts', 'steps', 'budgetExhausted', 'interrupted'], array_keys($minimization));
         $this->assertArrayNotHasKey('shrinking', $finding);
 
-        $this->assertSame([$directory . '/input'], (new FindingStore($this->directory))->inputs());
+        $this->assertSame([$directory . '/input'], new FindingStore($this->directory)->inputs());
     }
 
     public function testCountsAFindingWithTheSameSignatureAsADuplicate(): void
@@ -162,7 +162,7 @@ final class FindingProcessorTest extends TestCase
     {
         $executor = $this->executor();
 
-        (new FindingProcessor(new Minimizer($executor), new FindingStore($this->directory), $executor->target(), 'target.php', 1))
+        new FindingProcessor(new Minimizer($executor), new FindingStore($this->directory), $executor->target(), 'target.php', 1)
             ->handle($executor->execute(Job::replay(1, BytesEncoding::choicesFor('x', 100))), Job::replay(1, []));
 
         $processor = new FindingProcessor(new Minimizer($executor), new FindingStore($this->directory), $executor->target(), 'target.php', 2);
@@ -196,7 +196,7 @@ final class FindingProcessorTest extends TestCase
     {
         $this->expectException(FindingException::class);
 
-        (new FindingStore('/dev/null/findings'))->store(
+        new FindingStore('/dev/null/findings')->store(
             new Minimization(new ChoiceSequence([1]), new ChoiceSequence([1]), Failure::timeout('', ''), [], false, null, false),
             'target.php',
             null,
@@ -235,7 +235,7 @@ final class FindingProcessorTest extends TestCase
         }
 
         try {
-            (new FindingStore($this->directory))->store(
+            new FindingStore($this->directory)->store(
                 new Minimization(new ChoiceSequence([1]), new ChoiceSequence([1]), Failure::timeout('', ''), [], false, null, false),
                 'target.php',
                 null,

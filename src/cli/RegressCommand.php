@@ -398,7 +398,7 @@ final readonly class RegressCommand implements Command
     {
         $paths = $this->filesIn($arguments->cacheDirectory() . '/' . $directory . '/corpus/*');
 
-        foreach ((new FindingStore($arguments->findingsDirectory() . '/' . $directory))->inputs() as $path) {
+        foreach (new FindingStore($arguments->findingsDirectory() . '/' . $directory)->inputs() as $path) {
             $paths[] = $path;
         }
 

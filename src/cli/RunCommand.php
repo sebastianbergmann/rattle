@@ -120,7 +120,7 @@ final readonly class RunCommand implements Command
                 $executors[] = $versions[$labels[$index + 1] ?? $php->path()] = new ProcessExecutor($configuration, 1, $setup->stderr($arguments), $php);
             }
 
-            $results = (new DifferentialExecutor($versions))->executeOnEach(Job::replay(0, $choices, true));
+            $results = new DifferentialExecutor($versions)->executeOnEach(Job::replay(0, $choices, true));
         } catch (ConfigurationException|ProtocolException|WorkerException $e) {
             print $e->getMessage() . PHP_EOL;
 

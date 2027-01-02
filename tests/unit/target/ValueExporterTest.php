@@ -75,7 +75,7 @@ final class ValueExporterTest extends TestCase
             public int $property = 0;
         };
 
-        $value = (new ReflectionClass($class))->newLazyGhost(
+        $value = new ReflectionClass($class)->newLazyGhost(
             static function (): never
             {
                 throw new RuntimeException;

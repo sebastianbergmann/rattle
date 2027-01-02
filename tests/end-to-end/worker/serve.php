@@ -84,7 +84,7 @@ function serve(WorkerConfiguration $configuration, array $messages): void
         },
     );
 
-    $exit = (new Worker($configuration, new FrameStream($input, $output)))->run();
+    $exit = new Worker($configuration, new FrameStream($input, $output))->run();
 
     while (ob_get_level() > $level) {
         ob_end_flush();

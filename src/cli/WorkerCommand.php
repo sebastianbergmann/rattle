@@ -39,6 +39,6 @@ final readonly class WorkerCommand
             return 2;
         }
 
-        return (new Worker($configuration, $stream))->run();
+        return new Worker($configuration, $stream)->run();
     }
 }

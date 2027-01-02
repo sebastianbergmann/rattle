@@ -89,11 +89,11 @@ final readonly class Instrumentor
         $finder = new BlockFinder($this->parser->getTokens());
 
         if ($this->operands === null) {
-            (new NodeTraverser($finder))->traverse($ast);
+            new NodeTraverser($finder)->traverse($ast);
         } else {
             $operandFinder = new ComparisonOperandFinder;
 
-            (new NodeTraverser($finder, $operandFinder))->traverse($ast);
+            new NodeTraverser($finder, $operandFinder)->traverse($ast);
 
             $this->operands->add($operandFinder->operands());
         }

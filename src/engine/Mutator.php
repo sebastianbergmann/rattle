@@ -103,7 +103,7 @@ final readonly class Mutator
      */
     private static function nameOf(Mutation $mutation): string
     {
-        $name = (new ReflectionClass($mutation))->getShortName();
+        $name = new ReflectionClass($mutation)->getShortName();
 
         assert($name !== '');
 

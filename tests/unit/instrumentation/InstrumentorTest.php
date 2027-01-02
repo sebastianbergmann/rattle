@@ -211,10 +211,10 @@ final class InstrumentorTest extends TestCase
 
         $this->assertSame(
             (new Instrumentor)->instrument($code, 'a.php'),
-            (new Instrumentor($operands))->instrument($code, 'a.php'),
+            new Instrumentor($operands)->instrument($code, 'a.php'),
         );
 
-        (new Instrumentor($operands))->instrument('<?php $a === "ccc";', 'b.php');
+        new Instrumentor($operands)->instrument('<?php $a === "ccc";', 'b.php');
 
         $this->assertSame(['aaa', 'bbb', 'ccc'], $operands->takeUnreported());
     }
@@ -237,7 +237,7 @@ CODE;
 
         $this->assertSame(
             (new Instrumentor)->instrument($code, 'a.php', $this->counter()),
-            (new Instrumentor(null, $maps))->instrument($code, 'a.php', $this->counter()),
+            new Instrumentor(null, $maps)->instrument($code, 'a.php', $this->counter()),
         );
 
         $map = $maps->takeUnreported()[0] ?? null;
@@ -252,8 +252,8 @@ CODE;
     {
         $maps = new BlockMaps;
 
-        (new Instrumentor(null, $maps))->instrument("<?php\nfunction f() { a(); }", 'a.php', $this->counter());
-        (new Instrumentor(null, $maps))->instrument('', 'b.php', $this->counter());
+        new Instrumentor(null, $maps)->instrument("<?php\nfunction f() { a(); }", 'a.php', $this->counter());
+        new Instrumentor(null, $maps)->instrument('', 'b.php', $this->counter());
 
         $this->assertSame(
             [

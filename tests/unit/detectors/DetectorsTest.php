@@ -130,7 +130,7 @@ final class DetectorsTest extends TestCase
         $this->install(static fn (string $file): bool => false);
 
         $vulnerability = Library::sink();
-        $start         = (new ReflectionMethod(Library::class, 'sink'))->getStartLine();
+        $start         = new ReflectionMethod(Library::class, 'sink')->getStartLine();
 
         $this->assertIsInt($start);
         $this->assertSame(realpath(dirname(__DIR__, 2) . '/fixtures/detectors/Library.php'), $vulnerability->getFile());

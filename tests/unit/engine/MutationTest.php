@@ -541,7 +541,7 @@ final class MutationTest extends TestCase
         for ($i = 0; $i < self::ROUNDS; $i++) {
             $candidate = Candidate::from(Sequences::ofBytes('ab'));
 
-            (new CrossOver($corpus))->apply($candidate, $randomizer);
+            new CrossOver($corpus)->apply($candidate, $randomizer);
 
             $bytes = BytesEncoding::bytesFor($candidate->choices(), 100);
 
@@ -553,7 +553,7 @@ final class MutationTest extends TestCase
         for ($i = 0; $i < self::ROUNDS && BytesEncoding::bytesFor($candidate->choices(), 100) !== 'XYZ'; $i++) {
             $candidate = Candidate::from(Sequences::ofBytes('ab'));
 
-            (new CrossOver($corpus))->apply($candidate, $randomizer);
+            new CrossOver($corpus)->apply($candidate, $randomizer);
         }
 
         $this->assertSame('XYZ', BytesEncoding::bytesFor($candidate->choices(), 100));
@@ -572,7 +572,7 @@ final class MutationTest extends TestCase
             $candidate = Candidate::from(Sequences::ofBytesWithMinimumLength('ab', 1));
 
             $this->assertSame([0x61, 1, 0x62, 0], $candidate->choices());
-            $this->assertTrue((new CrossOver($corpus))->apply($candidate, $randomizer));
+            $this->assertTrue(new CrossOver($corpus)->apply($candidate, $randomizer));
 
             $seen[implode(',', $candidate->choices())] = true;
         }
@@ -614,7 +614,7 @@ final class MutationTest extends TestCase
 
         $candidate = Candidate::from(new ChoiceSequence([0x61], [new Span(0, 1, 'byte', null, SpanKind::RequiredElement)], [0xFF]));
 
-        $this->assertFalse((new CrossOver($corpus))->apply($candidate, $this->randomizer()));
+        $this->assertFalse(new CrossOver($corpus)->apply($candidate, $this->randomizer()));
         $this->assertSame([0x61], $candidate->choices());
     }
 
@@ -626,7 +626,7 @@ final class MutationTest extends TestCase
 
         $candidate = Candidate::from(new ChoiceSequence([1], [new Span(0, 1, 'label', null)], []));
 
-        $this->assertFalse((new CrossOver($corpus))->apply($candidate, $this->randomizer()));
+        $this->assertFalse(new CrossOver($corpus)->apply($candidate, $this->randomizer()));
         $this->assertSame([1], $candidate->choices());
     }
 
@@ -684,7 +684,7 @@ final class MutationTest extends TestCase
         for ($i = 0; $i < self::ROUNDS; $i++) {
             $candidate = Candidate::from(Sequences::ofBytes('ab'));
 
-            $this->assertTrue((new AddToken(new Dictionary(['XY'])))->apply($candidate, $randomizer));
+            $this->assertTrue(new AddToken(new Dictionary(['XY']))->apply($candidate, $randomizer));
 
             $bytes = BytesEncoding::bytesFor($candidate->choices(), 100);
 
@@ -709,7 +709,7 @@ final class MutationTest extends TestCase
 
         $candidate = Candidate::from(Sequences::drawn([1, 0, 3], $draw));
 
-        $this->assertTrue((new AddToken(new Dictionary(['XY'])))->apply($candidate, $this->randomizer()));
+        $this->assertTrue(new AddToken(new Dictionary(['XY']))->apply($candidate, $this->randomizer()));
         $this->assertSame([1, 1, 0x58, 1, 0x59, 0, 3], $candidate->choices());
 
         $candidate = Candidate::from(Sequences::drawn([1], static function (Input $input): void
@@ -718,7 +718,7 @@ final class MutationTest extends TestCase
             $input->int(0, 1);
         }));
 
-        $this->assertFalse((new AddToken(new Dictionary(['XY'])))->apply($candidate, $this->randomizer()));
+        $this->assertFalse(new AddToken(new Dictionary(['XY']))->apply($candidate, $this->randomizer()));
     }
 
     public function testAddsATokenToAStringOfUnicodeCharactersAsCharacters(): void
@@ -729,7 +729,7 @@ final class MutationTest extends TestCase
         for ($i = 0; $i < self::ROUNDS; $i++) {
             $candidate = Candidate::from(Sequences::ofCharacters('a'));
 
-            $this->assertTrue((new AddToken(new Dictionary(['X€'])))->apply($candidate, $randomizer));
+            $this->assertTrue(new AddToken(new Dictionary(['X€']))->apply($candidate, $randomizer));
 
             $seen[implode(',', $candidate->choices())] = true;
         }
@@ -753,7 +753,7 @@ final class MutationTest extends TestCase
     {
         $candidate = Candidate::from(Sequences::ofCharacters('a'));
 
-        $this->assertFalse((new AddToken(new Dictionary(["\x89PNG"])))->apply($candidate, $this->randomizer()));
+        $this->assertFalse(new AddToken(new Dictionary(["\x89PNG"]))->apply($candidate, $this->randomizer()));
         $this->assertSame([1, CodePoints::index(0x61), 0], $candidate->choices());
     }
 
@@ -765,7 +765,7 @@ final class MutationTest extends TestCase
         for ($i = 0; $i < self::ROUNDS; $i++) {
             $candidate = Candidate::from(Sequences::ofBytesWithMinimumLength('ab', 1));
 
-            $this->assertTrue((new AddToken(new Dictionary(['XY'])))->apply($candidate, $randomizer));
+            $this->assertTrue(new AddToken(new Dictionary(['XY']))->apply($candidate, $randomizer));
 
             $seen[implode(',', $candidate->choices())] = true;
         }
@@ -787,7 +787,7 @@ final class MutationTest extends TestCase
         for ($i = 0; $i < self::ROUNDS; $i++) {
             $candidate = Candidate::from(Sequences::ofCharacters('ab', 1));
 
-            $this->assertTrue((new AddToken(new Dictionary(['XY'])))->apply($candidate, $randomizer));
+            $this->assertTrue(new AddToken(new Dictionary(['XY']))->apply($candidate, $randomizer));
 
             $seen[implode(',', $candidate->choices())] = true;
         }

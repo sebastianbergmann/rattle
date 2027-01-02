@@ -64,6 +64,6 @@ final class SourceEditsTest extends TestCase
 
     public function testLeavesTheSourceAsItIsWithoutEdits(): void
     {
-        $this->assertSame('abc', (new SourceEdits('abc'))->apply());
+        $this->assertSame('abc', new SourceEdits('abc')->apply());
     }
 }

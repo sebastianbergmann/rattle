@@ -56,7 +56,7 @@ final readonly class MinimizeCommand implements Command
                 return 1;
             }
 
-            $minimization = (new Minimizer($executor, $arguments->maximumNumberOfShrinkingAttempts(), static fn (): bool => $interrupted))
+            $minimization = new Minimizer($executor, $arguments->maximumNumberOfShrinkingAttempts(), static fn (): bool => $interrupted)
                 ->minimize($result->sequence(), $result->failure());
         } catch (ConfigurationException|ProtocolException|WorkerException $e) {
             print $e->getMessage() . PHP_EOL;

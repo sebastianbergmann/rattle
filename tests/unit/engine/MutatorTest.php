@@ -80,7 +80,7 @@ final class MutatorTest extends TestCase
         $randomizer = new Randomizer(new Xoshiro256StarStar(1));
 
         for ($i = 0; $i < 100; $i++) {
-            $mutations = (new Mutator([new InsertChoices], 8192))->mutate($entry, $randomizer)->mutations();
+            $mutations = new Mutator([new InsertChoices], 8192)->mutate($entry, $randomizer)->mutations();
 
             $this->assertGreaterThanOrEqual(1, count($mutations));
             $this->assertLessThanOrEqual(5, count($mutations));
@@ -95,7 +95,7 @@ final class MutatorTest extends TestCase
 
         $this->assertNotNull($entry);
 
-        $mutant = (new Mutator([new DeleteSpan], 8192))->mutate($entry, new Randomizer(new Xoshiro256StarStar(1)));
+        $mutant = new Mutator([new DeleteSpan], 8192)->mutate($entry, new Randomizer(new Xoshiro256StarStar(1)));
 
         $this->assertSame([], $mutant->mutations());
         $this->assertSame([1, 2, 3], $mutant->choices());

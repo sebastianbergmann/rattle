@@ -167,7 +167,7 @@ final class CorpusTest extends TestCase
     {
         $this->expectException(CorpusException::class);
 
-        (new Corpus('/dev/null/corpus'))->add(new ChoiceSequence([1]), [1]);
+        new Corpus('/dev/null/corpus')->add(new ChoiceSequence([1]), [1]);
     }
 
     public function testCannotStoreEntriesInADirectoryThatCannotBeWritten(): void

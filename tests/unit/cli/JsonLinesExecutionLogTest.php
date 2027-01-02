@@ -71,7 +71,7 @@ final class JsonLinesExecutionLogTest extends TestCase
 
         $log->executed(
             Job::replay(0, [1, 2], true),
-            (new Result(0, Outcome::Passed, null, new ChoiceSequence([1, 2]), [1], ["'ab'"]))
+            new Result(0, Outcome::Passed, null, new ChoiceSequence([1, 2]), [1], ["'ab'"])
                 ->withBlockMaps([$a])
                 ->withPath('first', [5, 1 << 56 | 5 << 28 | 7]),
             Origin::initial(),
@@ -83,7 +83,7 @@ final class JsonLinesExecutionLogTest extends TestCase
         // another worker reports the same file and the same path again
         $log->executed(
             Job::generate(1, 99, true),
-            (new Result(1, Outcome::Expected, null, null, [], ['42']))
+            new Result(1, Outcome::Expected, null, null, [], ['42'])
                 ->withBlockMaps([$a, $b])
                 ->withPath('first', [5, 1 << 56 | 5 << 28 | 7]),
             Origin::generated(),
@@ -94,7 +94,7 @@ final class JsonLinesExecutionLogTest extends TestCase
 
         $log->executed(
             Job::replay(2, [1], true),
-            (new Result(2, Outcome::Failed, Failure::description('Warning at src/A.php:8', 'a warning', ''), new ChoiceSequence([1]), [], ['true']))
+            new Result(2, Outcome::Failed, Failure::description('Warning at src/A.php:8', 'a warning', ''), new ChoiceSequence([1]), [], ['true'])
                 ->withPath('second', [7 << 56 | 9]),
             Origin::mutated(0, ['DeleteChoices', 'AddToken']),
             null,
@@ -122,7 +122,7 @@ final class JsonLinesExecutionLogTest extends TestCase
         $log    = new JsonLinesExecutionLog($stream, $this->clock([0.0, 1.0, 2.0]));
 
         $log->executed(Job::replay(0, []), new Result(0, Outcome::Rejected, null, null, [], null), Origin::generated(), null, null, null);
-        $log->executed(Job::replay(1, []), (new Result(1, Outcome::Passed, null, null, [], null))->withPath('reported', null), Origin::generated(), null, null, false);
+        $log->executed(Job::replay(1, []), new Result(1, Outcome::Passed, null, null, [], null)->withPath('reported', null), Origin::generated(), null, null, false);
 
         $this->assertSame(
             [

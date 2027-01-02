@@ -87,9 +87,9 @@ final class LocationTest extends TestCase
     {
         $error = new Error;
 
-        (new ReflectionProperty(Error::class, 'file'))->setValue($error, '/does/not/exist.php');
-        (new ReflectionProperty(Error::class, 'line'))->setValue($error, 3);
-        (new ReflectionProperty(Error::class, 'trace'))->setValue($error, []);
+        new ReflectionProperty(Error::class, 'file')->setValue($error, '/does/not/exist.php');
+        new ReflectionProperty(Error::class, 'line')->setValue($error, 3);
+        new ReflectionProperty(Error::class, 'trace')->setValue($error, []);
 
         $this->assertSame('/does/not/exist.php:3', $this->location()->of($error));
     }
@@ -120,9 +120,9 @@ final class LocationTest extends TestCase
     public function testThePathOfAFileBelowTheWorkingDirectoryIsRelativeToIt(): void
     {
         $this->assertSame(self::FILE . ':12', $this->location()->ofIssue(__FILE__, 12));
-        $this->assertSame(__FILE__, (new Location('/does/not/exist'))->file(__FILE__));
+        $this->assertSame(__FILE__, new Location('/does/not/exist')->file(__FILE__));
         $this->assertSame('/elsewhere/file.php', $this->location()->file('/elsewhere/file.php'));
-        $this->assertSame(self::FILE, (new Location(dirname(__DIR__, 3) . '/'))->file(__FILE__));
+        $this->assertSame(self::FILE, new Location(dirname(__DIR__, 3) . '/')->file(__FILE__));
     }
 
     public function testKnowsRattlesOwnCode(): void
@@ -183,9 +183,9 @@ final class LocationTest extends TestCase
     {
         $error = new Error($message);
 
-        (new ReflectionProperty(Error::class, 'file'))->setValue($error, dirname(__DIR__, 3) . '/' . self::EXPANDER);
-        (new ReflectionProperty(Error::class, 'line'))->setValue($error, $line);
-        (new ReflectionProperty(Error::class, 'trace'))->setValue($error, $trace);
+        new ReflectionProperty(Error::class, 'file')->setValue($error, dirname(__DIR__, 3) . '/' . self::EXPANDER);
+        new ReflectionProperty(Error::class, 'line')->setValue($error, $line);
+        new ReflectionProperty(Error::class, 'trace')->setValue($error, $trace);
 
         return $error;
     }

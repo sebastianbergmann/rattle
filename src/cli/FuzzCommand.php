@@ -213,7 +213,7 @@ final readonly class FuzzCommand implements Command
                 $differencesHandler = new FindingRecorder($differencesHandler, $report, null);
             }
 
-            $check = (new DifferenceFinder($differential, $differencesHandler))->check(...);
+            $check = new DifferenceFinder($differential, $differencesHandler)->check(...);
         }
 
         $this->printHeader($target, $seed, $jobs, $configuration, $corpusDirectory, $numberOfStored, $findingsDirectory, $findings->numberOfKnownFindings(), $arguments->maximumNumberOfChoices(), $differential);
@@ -583,7 +583,7 @@ final readonly class FuzzCommand implements Command
                     $differencesHandler = $this->findingRecorder($differencesHandler, $report, $name, $properties);
                 }
 
-                $check = (new DifferenceFinder($differential, $differencesHandler))->check(...);
+                $check = new DifferenceFinder($differential, $differencesHandler)->check(...);
             }
 
             $corpus = new Corpus($corpusDirectory);

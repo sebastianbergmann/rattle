@@ -164,11 +164,11 @@ final class ResultTest extends TestCase
 
     public function testTheResultOfATerseInputCanBeWithoutItsSequence(): void
     {
-        $result = Result::fromArray((new Result(1, Outcome::Passed, null, null, [], null))->asArray());
+        $result = Result::fromArray(new Result(1, Outcome::Passed, null, null, [], null)->asArray());
 
         $this->assertFalse($result->hasSequence());
         $this->assertArrayNotHasKey('sequence', $result->asArray());
-        $this->assertTrue((new Result(1, Outcome::Passed, null, new ChoiceSequence([1]), [], null))->hasSequence());
+        $this->assertTrue(new Result(1, Outcome::Passed, null, new ChoiceSequence([1]), [], null)->hasSequence());
     }
 
     public function testTheInputThatWasSentStandsInForTheConsumedSequenceWhenTheProcessEnded(): void

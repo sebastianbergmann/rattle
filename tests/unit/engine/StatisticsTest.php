@@ -19,7 +19,7 @@ final class StatisticsTest extends TestCase
 {
     public function testHasTheTimeThatElapsedSinceTheStart(): void
     {
-        $this->assertSame(2.5, (new Statistics(10.0))->elapsed(12.5));
+        $this->assertSame(2.5, new Statistics(10.0)->elapsed(12.5));
     }
 
     public function testHasTheNumberOfExecutionsPerSecond(): void

@@ -147,7 +147,7 @@ final class TargetSchedulerTest extends TestCase
 
         $this->assertNotNull($history);
 
-        (new TargetScheduler(
+        new TargetScheduler(
             $engines['executor'],
             $engines['engines'],
             1,
@@ -155,7 +155,7 @@ final class TargetSchedulerTest extends TestCase
             static fn (): bool => $saturated->statistics()->executions + $new->statistics()->executions >= 2000,
             null,
             ['saturated' => $history],
-        ))->run();
+        )->run();
 
         $this->assertLessThan($new->statistics()->executions / 4, $saturated->statistics()->executions);
     }
@@ -213,7 +213,7 @@ final class TargetSchedulerTest extends TestCase
 
             $this->assertNotNull($history);
 
-            (new TargetScheduler($engines['executor'], $engines['engines'], 1, null, null, null, ['growing' => $history]))->run();
+            new TargetScheduler($engines['executor'], $engines['engines'], 1, null, null, null, ['growing' => $history])->run();
 
             // the corpus of five inputs reaches five features again
             $this->assertSame(5, $history->features());
@@ -252,7 +252,7 @@ final class TargetSchedulerTest extends TestCase
 
         $this->assertNotNull($history);
 
-        (new TargetScheduler(
+        new TargetScheduler(
             $engines['executor'],
             $engines['engines'],
             1,
@@ -260,7 +260,7 @@ final class TargetSchedulerTest extends TestCase
             static fn (): bool => $saturated->statistics()->executions + $new->statistics()->executions >= 32,
             null,
             ['saturated' => $history],
-        ))->run();
+        )->run();
 
         $this->assertTrue($saturated->hasReplayedInputsToStartWith());
         $this->assertTrue($new->hasReplayedInputsToStartWith());
@@ -294,7 +294,7 @@ final class TargetSchedulerTest extends TestCase
 
         $this->assertNotNull($history);
 
-        (new TargetScheduler($engines['executor'], $engines['engines'], 1, null, static fn (): bool => $growing->statistics()->executions >= 16, null, ['growing' => $history]))->run();
+        new TargetScheduler($engines['executor'], $engines['engines'], 1, null, static fn (): bool => $growing->statistics()->executions >= 16, null, ['growing' => $history])->run();
 
         $this->assertFalse($growing->hasReplayedInputsToStartWith());
         $this->assertSame(50, $history->features());
@@ -323,19 +323,19 @@ final class TargetSchedulerTest extends TestCase
         $this->assertNotNull($failing);
         $this->assertNotNull($passing);
 
-        (new TargetScheduler($engines['executor'], $engines['engines'], 1))->run();
+        new TargetScheduler($engines['executor'], $engines['engines'], 1)->run();
 
         $this->assertSame(1, $failing->statistics()->findings);
         $this->assertLessThan(100, $failing->statistics()->executions);
         $this->assertSame(100, $passing->statistics()->executions);
-        $this->assertSame([], (new TargetScheduler($engines['executor'], $engines['engines'], 1))->activeEngines());
+        $this->assertSame([], new TargetScheduler($engines['executor'], $engines['engines'], 1)->activeEngines());
     }
 
     public function testProcessesTheResultsOfTheInputsThatWereSubmittedBeforeFuzzingStopped(): void
     {
         $engines = $this->engines($this->twoTargets(), 4, false);
 
-        (new TargetScheduler($this->executorThatReturnsOneResultAtATime($engines['executor']), $engines['engines'], 1))->run();
+        new TargetScheduler($this->executorThatReturnsOneResultAtATime($engines['executor']), $engines['engines'], 1)->run();
 
         foreach ($engines['engines'] as $engine) {
             $this->assertSame(4, $engine->statistics()->executions);
@@ -355,7 +355,7 @@ final class TargetSchedulerTest extends TestCase
             },
         );
 
-        (new TargetScheduler(
+        new TargetScheduler(
             $executor,
             $engines['engines'],
             1,
@@ -364,7 +364,7 @@ final class TargetSchedulerTest extends TestCase
             {
                 return $interrupted;
             },
-        ))->run();
+        )->run();
 
         foreach ($engines['engines'] as $engine) {
             $this->assertSame(0, $engine->statistics()->executions);
@@ -376,7 +376,7 @@ final class TargetSchedulerTest extends TestCase
     {
         $engines = $this->engines($this->twoTargets(), null, false);
 
-        (new TargetScheduler($engines['executor'], $engines['engines'], 1, 0.05))->run();
+        new TargetScheduler($engines['executor'], $engines['engines'], 1, 0.05)->run();
 
         $executions = 0;
 
@@ -392,7 +392,7 @@ final class TargetSchedulerTest extends TestCase
         $engines  = $this->engines($this->twoTargets(), 32, false);
         $progress = 0;
 
-        (new TargetScheduler(
+        new TargetScheduler(
             $engines['executor'],
             $engines['engines'],
             1,
@@ -402,7 +402,7 @@ final class TargetSchedulerTest extends TestCase
             {
                 $progress++;
             },
-        ))->run();
+        )->run();
 
         // the batches of 16 inputs of both targets are processed one after the other
         $this->assertSame(4, $progress);

@@ -121,7 +121,7 @@ final class FrameTest extends TestCase
 
         $this->expectException(ProtocolException::class);
 
-        (new FrameStream($stream, $stream))->read();
+        new FrameStream($stream, $stream)->read();
     }
 
     public function testRejectsAnEmptyFrameOnAStream(): void
@@ -135,7 +135,7 @@ final class FrameTest extends TestCase
 
         $this->expectException(ProtocolException::class);
 
-        (new FrameStream($stream, $stream))->read();
+        new FrameStream($stream, $stream)->read();
     }
 
     public function testStopsWritingAFrameWhenTheStreamCannotBeWritten(): void
@@ -144,8 +144,8 @@ final class FrameTest extends TestCase
 
         $this->assertIsResource($stream);
 
-        (new FrameStream($stream, $stream))->write(['n' => 1]);
+        new FrameStream($stream, $stream)->write(['n' => 1]);
 
-        $this->assertNull((new FrameStream($stream, $stream))->read());
+        $this->assertNull(new FrameStream($stream, $stream)->read());
     }
 }

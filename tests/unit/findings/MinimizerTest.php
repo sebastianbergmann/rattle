@@ -56,7 +56,7 @@ final class MinimizerTest extends TestCase
         });
 
         $failure      = $executor->execute(Job::replay(0, $original->choices()))->failure();
-        $minimization = (new Minimizer($executor))->minimize($original, $this->notNull($failure));
+        $minimization = new Minimizer($executor)->minimize($original, $this->notNull($failure));
 
         $this->assertFalse($minimization->isFlaky());
         $this->assertTrue($minimization->minimalInputReproduced());
@@ -80,7 +80,7 @@ final class MinimizerTest extends TestCase
         });
 
         $failure      = $executor->execute(Job::replay(0, $original->choices()))->failure();
-        $minimization = (new Minimizer($executor))->minimize($original, $this->notNull($failure));
+        $minimization = new Minimizer($executor)->minimize($original, $this->notNull($failure));
 
         $this->assertTrue($minimization->isFlaky());
         $this->assertFalse($minimization->minimalInputReproduced());
@@ -104,7 +104,7 @@ final class MinimizerTest extends TestCase
         });
 
         $failure      = $executor->execute(Job::replay(0, $original->choices()))->failure();
-        $minimization = (new Minimizer($executor))->minimize($original, $this->notNull($failure));
+        $minimization = new Minimizer($executor)->minimize($original, $this->notNull($failure));
 
         $this->assertFalse($minimization->isFlaky());
         $this->assertFalse($minimization->minimalInputReproduced());
@@ -130,7 +130,7 @@ final class MinimizerTest extends TestCase
         );
 
         $original     = new ChoiceSequence([9, 8, 7, 6, 5, 4, 3, 2, 1, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
-        $minimization = (new Minimizer($executor, 500))->minimize($original, Failure::timeout('timeout', ''));
+        $minimization = new Minimizer($executor, 500)->minimize($original, Failure::timeout('timeout', ''));
 
         // four attempts at most to reproduce, fifty to shrink, one to replay
         $this->assertLessThanOrEqual(1 + 50 + 1, count($executor->executed));
@@ -151,7 +151,7 @@ final class MinimizerTest extends TestCase
         );
 
         $original     = new ChoiceSequence([1, 2, 3, 7, 4, 5]);
-        $minimization = (new Minimizer($executor))->minimize($original, Failure::processEnded(9, null));
+        $minimization = new Minimizer($executor)->minimize($original, Failure::processEnded(9, null));
 
         $this->assertSame([7], $minimization->minimal()->choices());
         $this->assertSame('Process terminated by signal 9', $minimization->failure()->describe());
@@ -160,14 +160,14 @@ final class MinimizerTest extends TestCase
     public function testCanBeInterrupted(): void
     {
         $executor     = new FakeExecutor(static fn (Job $job): Result => Result::processEnded($job, Failure::processEnded(9, null)));
-        $minimization = (new Minimizer($executor, 500, static fn (): bool => true))->minimize(new ChoiceSequence([1]), Failure::processEnded(9, null));
+        $minimization = new Minimizer($executor, 500, static fn (): bool => true)->minimize(new ChoiceSequence([1]), Failure::processEnded(9, null));
 
         $this->assertTrue($minimization->isFlaky());
     }
 
     public function testRunsAnInputOnceWithTheValuesItDraws(): void
     {
-        $result = (new Minimizer($this->executor(static fn (string $bytes) => null)))->run(new ChoiceSequence([1, 0x61, 0]));
+        $result = new Minimizer($this->executor(static fn (string $bytes) => null))->run(new ChoiceSequence([1, 0x61, 0]));
 
         $this->assertSame(Outcome::Passed, $result->outcome());
         $this->assertSame(["'a'"], $result->drawnValues());

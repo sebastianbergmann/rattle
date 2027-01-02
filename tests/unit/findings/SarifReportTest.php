@@ -122,7 +122,7 @@ final class SarifReportTest extends TestCase
 
     public function testDescribesTheRulesOfTheVulnerabilitiesAsSecurityErrorsWithTheirWeaknesses(): void
     {
-        $rules = SarifResults::rules((new SarifReport('/project'))->asJson());
+        $rules = SarifResults::rules(new SarifReport('/project')->asJson());
 
         $this->assertCount(10, $rules);
         $this->assertSame(['level' => 'error', 'securitySeverity' => '7.5', 'tags' => ['security', 'external/cwe/cwe-22']], $rules['path-traversal'] ?? null);
@@ -194,6 +194,6 @@ final class SarifReportTest extends TestCase
     {
         $this->expectException(FindingException::class);
 
-        (new SarifReport('/project'))->write('/does/not/exist/report.sarif');
+        new SarifReport('/project')->write('/does/not/exist/report.sarif');
     }
 }

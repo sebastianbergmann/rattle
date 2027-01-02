@@ -84,7 +84,7 @@ final class WorkerConfigurationTest extends TestCase
 
     public function testCanBePassedAsArgumentsForAWorkerThatLoadsSeveralTargetFiles(): void
     {
-        $configuration = (new WorkerConfiguration('target.php', 'bootstrap.php', ['src'], 2, 100, '256M', true, 50, null, true))->withTargets(['a.php', 'b.php']);
+        $configuration = new WorkerConfiguration('target.php', 'bootstrap.php', ['src'], 2, 100, '256M', true, 50, null, true)->withTargets(['a.php', 'b.php']);
         $parsed        = WorkerConfiguration::fromArguments($configuration->asArguments());
 
         $this->assertEquals($configuration, $parsed);
@@ -98,7 +98,7 @@ final class WorkerConfigurationTest extends TestCase
 
     public function testLoadsOneTargetFileWhenItIsTheOnlyOne(): void
     {
-        $configuration = (new WorkerConfiguration('target.php', null, [], 1, 100, null, false, 50))->withTargets(['a.php']);
+        $configuration = new WorkerConfiguration('target.php', null, [], 1, 100, null, false, 50)->withTargets(['a.php']);
 
         $this->assertSame('a.php', $configuration->target());
         $this->assertSame([], $configuration->targets());
@@ -107,7 +107,7 @@ final class WorkerConfigurationTest extends TestCase
 
     public function testLoadsOneTargetFileOfAWorkerThatLoadsSeveral(): void
     {
-        $configuration = (new WorkerConfiguration('target.php', null, [], 1, 100, null, false, 50))->withTargets(['a.php', 'b.php'])->withTarget('b.php');
+        $configuration = new WorkerConfiguration('target.php', null, [], 1, 100, null, false, 50)->withTargets(['a.php', 'b.php'])->withTarget('b.php');
 
         $this->assertSame('b.php', $configuration->target());
         $this->assertSame([], $configuration->targets());

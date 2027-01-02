@@ -329,7 +329,7 @@ final class ProcessExecutorTest extends TestCase
 
         $this->assertSame($php, $this->executor->php());
         $this->assertSame(Outcome::Passed, $this->executor->execute(Job::replay(0, [Behaviour::PASS, 0]))->outcome());
-        $this->assertSame(PhpBinary::current()->path(), (new ProcessExecutor($this->configuration(), 1))->php()->path());
+        $this->assertSame(PhpBinary::current()->path(), new ProcessExecutor($this->configuration(), 1)->php()->path());
     }
 
     public function testExecutesOneInputAtATime(): void
@@ -368,7 +368,7 @@ final class ProcessExecutorTest extends TestCase
         $this->expectException(WorkerException::class);
         $this->expectExceptionMessageIsOrContains('must return an instance of SebastianBergmann\Rattle\Target, string returned');
 
-        (new ProcessExecutor(new WorkerConfiguration(self::FIXTURES . '/not-a-target.php', null, [], 1, 100, null, false, 100), 1))->start();
+        new ProcessExecutor(new WorkerConfiguration(self::FIXTURES . '/not-a-target.php', null, [], 1, 100, null, false, 100), 1)->start();
     }
 
     public function testCannotStartAWorkerWithABootstrapFileThatDoesNotExist(): void
@@ -376,7 +376,7 @@ final class ProcessExecutorTest extends TestCase
         $this->expectException(WorkerException::class);
         $this->expectExceptionMessageIsOrContains('The bootstrap file "/does/not/exist.php" does not exist');
 
-        (new ProcessExecutor(new WorkerConfiguration(self::FIXTURES . '/target.php', '/does/not/exist.php', [], 1, 100, null, false, 100), 1))->start();
+        new ProcessExecutor(new WorkerConfiguration(self::FIXTURES . '/target.php', '/does/not/exist.php', [], 1, 100, null, false, 100), 1)->start();
     }
 
     public function testDescribesTheTargetsOfSeveralTargetFiles(): void
